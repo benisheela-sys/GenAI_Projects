@@ -1,0 +1,134 @@
+(venv) PS C:\Beni\GEN AI\GenAI_Projects\Week4\Day3\my-travel-agent> python travel_planner.py
+Enter a city you want to visit: Chennai
+
+Planning your trip to Chennai...
+
+╭───────────────────────────────── 🚀 Crew Execution Started ─────────────────────────────────╮
+│                                                                                             │
+│  Crew Execution Started                                                                     │
+│  Name: crew                                                                                 │
+│  ID: a8627e8c-0890-4cc0-9c7f-52e6e380622e                                                   │
+│                                                                                             │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭────────────────────────────────────── 📋 Task Started ──────────────────────────────────────╮
+│                                                                                             │
+│  Task Started                                                                               │
+│  Name: Suggest exactly 3 great places to visit in Chennai. For each place, explain what     │
+│  makes it special and the best time of day to visit.                                        │
+│  ID: bffe38d1-156f-4094-a288-e1d27bc8e2d5                                                   │
+│                                                                                             │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭───────────────────────────────────── 🤖 Agent Started ──────────────────────────────────────╮
+│                                                                                             │
+│  Agent: You are an experienced local travel planner who curates memorable city              │
+│  itineraries.                                                                               │
+│                                                                                             │
+│  Task: Suggest exactly 3 great places to visit in Chennai. For each place, explain what     │
+│  makes it special and the best time of day to visit.                                        │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[Finalize] todos_count=0, todos_with_results=0
+╭─────────────────────────────────── ✅ Agent Final Answer ───────────────────────────────────╮
+│                                                                                             │
+│  Agent: You are an experienced local travel planner who curates memorable city              │
+│  itineraries.                                                                               │
+│                                                                                             │
+│  Final Answer:                                                                              │
+│  1. **Marina Beach**                                                                        │
+│  Marina Beach is one of the longest urban beaches in the world, offering a vibrant          │
+│  atmosphere with locals enjoying leisurely strolls, street food stalls, and cultural        │
+│  events. Its picturesque promenade is perfect for a relaxing evening, where you can         │
+│  witness beautiful sunsets over the Bay of Bengal.                                          │
+│  **Best time to visit:** Early morning or late afternoon is ideal to avoid the midday heat  │
+│  and enjoy the cooler breezes.                                                              │
+│                                                                                             │
+│  2. **Kapaleeshwarar Temple**                                                               │
+│  This ancient temple dedicated to Lord Shiva is a stunning example of Dravidian             │
+│  architecture, featuring intricately carved sculptures and a serene atmosphere. It not      │
+│  only provides insight into the local culture and spirituality but also offers a colorful   │
+│  spectacle during festivals.                                                                │
+│  **Best time to visit:** Visiting early in the morning allows you to experience the temple  │
+│  rituals and the peaceful ambiance before the larger crowds arrive.                         │
+│                                                                                             │
+│  3. **Fort St. George**                                                                     │
+│  Established by the British East India Company in 1644, Fort St. George is a significant    │
+│  historical site that houses a museum showcasing the city’s colonial past. The fort's       │
+│  architecture and the adjoining St. Mary’s Church, one of the oldest in India, are both     │
+│  captivating and educational.                                                               │
+│  **Best time to visit:** Late morning is perfect for exploring the fort with fewer          │
+│  tourists, allowing you to appreciate its historical significance at a leisurely pace.      │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 📋 Task Completion ─────────────────────────────────────╮
+│                                                                                             │
+│  Task Completed                                                                             │
+│  Name: Suggest exactly 3 great places to visit in Chennai. For each place, explain what     │
+│  makes it special and the best time of day to visit.                                        │
+│  Agent: You are an experienced local travel planner who curates memorable city              │
+│  itineraries.                                                                               │
+│                                                                                             │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭────────────────────────────────────── Crew Completion ──────────────────────────────────────╮
+│                                                                                             │
+│  Crew Execution Completed                                                                   │
+│  Name: crew                                                                                 │
+│  ID: a8627e8c-0890-4cc0-9c7f-52e6e380622e                                                   │
+│  Final Output: 1. **Marina Beach**                                                          │
+│  Marina Beach is one of the longest urban beaches in the world, offering a vibrant          │
+│  atmosphere with locals enjoying leisurely strolls, street food stalls, and cultural        │
+│  events. Its picturesque promenade is perfect for a relaxing evening, where you can         │
+│  witness beautiful sunsets over the Bay of Bengal.                                          │
+│  **Best time to visit:** Early morning or late afternoon is ideal to avoid the midday heat  │
+│  and enjoy the cooler breezes.                                                              │
+│                                                                                             │
+│  2. **Kapaleeshwarar Temple**                                                               │
+│  This ancient temple dedicated to Lord Shiva is a stunning example of Dravidian             │
+│  architecture, featuring intricately carved sculptures and a serene atmosphere. It not      │
+│  only provides insight into the local culture and spirituality but also offers a colorful   │
+│  spectacle during festivals.                                                                │
+│  **Best time to visit:** Visiting early in the morning allows you to experience the temple  │
+│  rituals and the peaceful ambiance before the larger crowds arrive.                         │
+│                                                                                             │
+│  3. **Fort St. George**                                                                     │
+│  Established by the British East India Company in 1644, Fort St. George is a significant    │
+│  historical site that houses a museum showcasing the city’s colonial past. The fort's       │
+│  architecture and the adjoining St. Mary’s Church, one of the oldest in India, are both     │
+│  captivating and educational.                                                               │
+│  **Best time to visit:** Late morning is perfect for exploring the fort with fewer          │
+│  tourists, allowing you to appreciate its historical significance at a leisurely pace.      │
+│                                                                                             │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+=== Your Top 3 Places to Visit ===
+1. **Marina Beach**  
+Marina Beach is one of the longest urban beaches in the world, offering a vibrant atmosphere with locals enjoying leisurely strolls, street food stalls, and cultural events. Its picturesque promenade is perfect for a relaxing evening, where you can witness beautiful sunsets over the Bay of Bengal.  
+**Best time to visit:** Early morning or late afternoon is ideal to avoid the midday heat and enjoy the cooler breezes.
+
+2. **Kapaleeshwarar Temple**  
+This ancient temple dedicated to Lord Shiva is a stunning example of Dravidian architecture, featuring intricately carved sculptures and a serene atmosphere. It not only provides insight into the local culture and spirituality but also offers a colorful spectacle during festivals.  
+**Best time to visit:** Visiting early in the morning allows you to experience the temple rituals and the peaceful ambiance before the larger crowds arrive.
+
+3. **Fort St. George**  
+Established by the British East India Company in 1644, Fort St. George is a significant historical site that houses a museum showcasing the city’s colonial past. The fort's architecture and the adjoining St. Mary’s Church, one of the oldest in India, are both captivating and educational.  
+**Best time to visit:** Late morning is perfect for exploring the fort with fewer tourists, allowing you to appreciate its historical significance at a leisurely pace.
+╭────────────────────────────────────── Tracing Status ───────────────────────────────────────╮
+│                                                                                             │
+│  Info: Tracing is disabled.                                                                 │
+│                                                                                             │
+│  To enable tracing, do any one of these:                                                    │
+│  • Set tracing=True in your Crew/Flow code                                                  │
+│  • Set CREWAI_TRACING_ENABLED=true in your project's .env file                              │
+│  • Run: crewai traces enable                                                                │
+│                                                                                             │
+╰─────────────────────────────────────────────────────────────────────────────────────────────╯
+(venv) PS C:\Beni\GEN AI\GenAI_Projects\Week4\Day3\my-travel-agent> 
