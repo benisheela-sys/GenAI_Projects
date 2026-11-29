@@ -92,7 +92,6 @@ How to Run
 
 With your virtual environment activated, run:
 
-python travel_planner.py
 
 
 Example Interaction
