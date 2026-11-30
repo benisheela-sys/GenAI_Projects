@@ -1,0 +1,24 @@
+COMPANY CUSTOMER SUPPORT KNOWLEDGE BASE
+
+1. Password Reset:
+- Go to the Sign-In page and click "Forgot Password?".
+- Enter your registered email address to receive a 6-digit verification code (valid for 10 minutes).
+- Enter the code and set a new password with at least 10 characters, one uppercase letter, and one number.
+- If you do not receive the email, check your Spam folder or contact support@example.com.
+
+2. Refund & Double Charge Policy:
+- Duplicate charges are automatically reversed within 3 to 5 business days.
+- For manual refund requests, submit your Order ID within 14 days of purchase.
+- Approved refunds are credited back to the original payment method within 5 to 7 business days.
+
+3. Order Tracking & Cancellation:
+- Orders can be tracked under "My Orders" using your 8-digit Order ID.
+- Orders can only be canceled within 2 hours of placement before warehouse dispatch.
+
+4. Account Lockout:
+- Accounts lock automatically after 5 failed login attempts for 30 minutes.
+- Wait 30 minutes before trying again, or use "Forgot Password?" to unlock immediately.
+
+5. Subscription Cancellation:
+- Go to Account Settings > Billing > Manage Plan and click "Cancel Subscription".
+- Cancellation stops future renewals; access remains active until the end of the current billing cycle.

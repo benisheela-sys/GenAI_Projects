@@ -1,0 +1,9 @@
+services:
+  support-app:
+    build: .
+    container_name: buildathon-support-crew
+    ports:
+      - "8502:8502"
+    env_file:
+      - .env
+    restart: unless-stopped
