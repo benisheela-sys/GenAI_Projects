@@ -1,0 +1,321 @@
+(venv) PS C:\Beni\GEN AI\GenAI_Projects\Week4\Day4\TwoAgentsNews_NewLetter> python news_crew.py
+╭────────────────────────────────────── 🚀 Crew Execution Started ───────────────────────────────────────╮
+│                                                                                                        │
+│  Crew Execution Started                                                                                │
+│  Name: crew                                                                                            │
+│  ID: d88e2c13-c691-4878-81d1-f552b385505a                                                              │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────────── 📋 Task Started ────────────────────────────────────────────╮
+│                                                                                                        │
+│  Task Started                                                                                          │
+│  Name: Search the web for the top 3 breaking technology news stories published on November 30, 2026.   │
+│  Ignore old articles from previous years. For each story, provide the headline and a 1-sentence        │
+│  summary.                                                                                              │
+│  ID: 8ffa4d5b-e958-402f-960c-51e361c497ca                                                              │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────────── 🤖 Agent Started ───────────────────────────────────────────╮
+│                                                                                                        │
+│  Agent: Tech News Researcher                                                                           │
+│                                                                                                        │
+│  Task: Search the web for the top 3 breaking technology news stories published on November 30, 2026.   │
+│  Ignore old articles from previous years. For each story, provide the headline and a 1-sentence        │
+│  summary.                                                                                              │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 🔧 Tool Execution Started (#1) ────────────────────────────────────╮
+│                                                                                                        │
+│  Tool: search_the_internet_with_serper                                                                 │
+│  Args: {'search_query': 'top technology news November 30 2026'}                                        │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 🔧 Tool Execution Started (#2) ────────────────────────────────────╮
+│                                                                                                        │
+│  Tool: search_the_internet_with_serper                                                                 │
+│  Args: {'search_query': 'breaking tech news November 30 2026'}                                         │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────── 🔧 Tool Execution Started (#3) ────────────────────────────────────╮
+│                                                                                                        │
+│  Tool: search_the_internet_with_serper                                                                 │
+│  Args: {'search_query': 'technology headlines November 30 2026'}                                       │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── ✅ Tool Execution Completed (#3) ───────────────────────────────────╮
+│                                                                                                        │
+│  Tool Completed                                                                                        │
+│  Tool: search_the_internet_with_serper                                                                 │
+│  Output: {'searchParameters': {'q': 'top technology news November 30 2026', 'type': 'search', 'num':   │
+│  10, 'engine': 'google'}, 'organic': [{'title': 'Tech news recap November 2026: the 12 stories that    │
+│  defined the month | Night Owl School', 'link':                                                        │
+│  'https://nightowlschool.com/learn/tech-news-november-2026-recap', 'snippet': 'Jensen Huang quit       │
+│  Nvidia, GTA 6 broke records and Anthropic had the biggest IPO ever. Here are the 12 tech stories      │
+│  that defined November 2026.', 'position': 1}, {'title': 'Technology Industry Breaking News and Press  │
+│  Releases', 'link': 'https://www.businesswire.com/newsroom/industry/technology', 'snippet': 'See the   │
+│  latest technology industry news including press releases covering artificial intelligence, data       │
+│  management, hardware, software, and more. En Nov 30, ...', 'position': 2}, {'title': 'Business        │
+│  Technology in the Fashion Industry: News, Trends & More', 'link':                                     │
+│  'https://www.vogue.com/business/technology', 'snippet': 'News & in-depth coverage of fashion          │
+│  technology, including generative AI, startups, social platforms and more. November 30, 2026 The       │
+│  Vogue Business AI Tracker AI', 'position': 3}, {'title': 'Tech Brief: 7 Major Technology              │
+│  Developments in November 2026', 'link':                                                               │
+│  'https://cqubedigital.com/blog/tech-brief-major-technology-developments-november-2026/', 'snippet':   │
+│  "Explore seven major technology developments in November 2026, from Microsoft's AI models and global  │
+│  cloud outage to AI cybersecurity, Google ...", 'position': 4}, {'title': 'Top Technology Stock News   │
+│  for Today', 'link': 'https://www.fool.com/tech-stock-news/', 'snippet': "Stock news on the top        │
+│  technology stocks in the market today. Nov 30, 2026 by Adam Levy Should. Anthropic's IPO Was          │
+│  Supposed to Boost the AI Trade. Nvidia's ...", 'position': 5}, {'title': 'Tech', 'link':              │
+│  'https://www.cnbc.com/technology/', 'snippet': "Business news related to the technology industry,     │
+│  including Apple, Amazon, Microsoft, Google, and Facebook, Musk's SpaceX denies report. AI data        │
+│  center boom ...", 'position': 6}, {'title': 'TechCrunch | Startup and Technology News', 'link':       │
+│  'https://techcrunch.com/', 'snippet': 'Reporting on the business of technology, startups, venture     │
+│  capital funding, and Silicon Valley. Open source AI is booming. review the top stories in StrictlyVC  │
+│  ...', 'position': 7}, {'title': 'Tech News - The Latest News About Stuff You Want or Own', 'link':    │
+│  'https://www.tomsguide.com/news', 'snippet': 'Here are the top technology stories of the day.         │
+│  November 30, 2026, solution #1,990. Gaming iPad Air M4 held in hand Best iPad deals for ...',         │
+│  'position': 8}, {'title': "Tech News | Today's Latest Technology News", 'link':                       │
+│  'https://www.reuters.com/technology/', 'snippet': 'Technology · November 28, 2026. Musk says Google   │
+│  is interested in renting more computing capacity from SpaceX · US President Trump attends the "A New  │
+│  Golden Age" ...', 'position': 9}], 'peopleAlsoAsk': [{'question': 'What are the top 10 technology     │
+│  news headlines today?', 'snippet': '', 'title': '', 'link': ''}, {'question': 'What are the latest    │
+│  headlines about technology?', 'snippet': '', 'title': '', 'link': ''}, {'question': 'What new         │
+│  technology is coming out in 2026?', 'snippet': '', 'title': '', 'link': ''}, {'question': 'What are   │
+│  some recent tech announcements?', 'snippet': '', 'title': '', 'link': ''}], 'relatedSearches':        │
+│  [{'query': 'Fashion tech news'}, {'query': 'Sustainable fashion news today'}, {'query': 'Fashion      │
+│  tech jobs'}, {'query': 'Sustainable fashion news this Week'}, {'query': 'Fashion industry news        │
+│  Today'}, {'query': 'Sustainable textiles news'}], 'credits': 1}                                       │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── ✅ Tool Execution Completed (#3) ───────────────────────────────────╮
+│                                                                                                        │
+│  Tool Completed                                                                                        │
+│  Tool: search_the_internet_with_serper                                                                 │
+│  Output: {'searchParameters': {'q': 'breaking tech news November 30 2026', 'type': 'search', 'num':    │
+│  10, 'engine': 'google'}, 'organic': [{'title': 'GeekWire – Breaking News in Technology & Business',   │
+│  'link': 'https://www.geekwire.com/', 'snippet': 'Aventide builds AI client management software for    │
+│  consultants and coaches Nov 26, 2026, clears SpaceX to put up to a million satellites in orbit',      │
+│  'position': 1}, {'title': "Tech News | Today's Latest Technology News", 'link':                       │
+│  'https://www.reuters.com/technology/', 'snippet': 'November 26, 2026 SAP flags security incident,     │
+│  says no evidence of unauthorized access to customer data SAP "has identified suspicious               │
+│  \u200cactivity"', 'position': 2}, {'title': 'TechCrunch | Startup and Technology News', 'link':       │
+│  'https://techcrunch.com/', 'snippet': 'Reporting on the business of technology, startups, venture     │
+│  capital funding, and Silicon Valley. AI is booming. broke into its internal systems,', 'position':    │
+│  3}, {'title': 'WIRED - The Latest in Technology, Science, Culture and Business | WIRED', 'link':      │
+│  'https://www.wired.com/', 'snippet': "We bring you the future as it happens. From the latest in       │
+│  science and technology to the big stories in business and culture, we've got you covered.",           │
+│  'position': 4}, {'title': 'Techmeme', 'link': 'https://www.techmeme.com/', 'snippet': 'The essential  │
+│  tech news of the moment. Nov 30, 2026 Top. Twenty-one prominent cryptographers form the Cryptography  │
+│  Incident Review Group amid ...', 'position': 5}, {'title': 'Storycon Livestream | November 30,        │
+│  2026', 'link': 'https://www.youtube.com/watch?v=eGbKoRG8H6A', 'snippet': 'Storycon Livestream |       │
+│  November 30, 2026 Subscribe. Breaking News BREAKING NEWS: Trump Takes Questions From Reporters As     │
+│  Questions Grow About\xa0...', 'position': 6}, {'title': 'FedScoop | Federal Government Tech News,     │
+│  Breaking Govt IT News', 'link': 'https://fedscoop.com/', 'snippet': "FedScoop delivers                │
+│  up-to-the-minute breaking government tech news and is the government IT community's platform for      │
+│  education and collaboration.", 'position': 7}, {'title': 'CRN: Technology News for IT Channel         │
+│  Partners and Solution Providers', 'link': 'https://www.crn.com/', 'snippet': 'CRN is the top          │
+│  technology news and information source for solution providers, IT channel partners, and value-added   │
+│  resellers (VARs).', 'position': 8}], 'peopleAlsoAsk': [{'question': 'What are the top 10 technology   │
+│  news headlines today?', 'snippet': '', 'title': '', 'link': ''}, {'question': 'Which tech trend will  │
+│  explode first in 2026?', 'snippet': '', 'title': '', 'link': ''}, {'question': 'What are the latest   │
+│  headlines about technology?', 'snippet': '', 'title': '', 'link': ''}, {'question': 'What are some    │
+│  recent tech announcements?', 'snippet': '', 'title': '', 'link': ''}], 'relatedSearches': [{'query':  │
+│  'Breaking tech news november 30 2026 today'}, {'query': 'Breaking tech news november 30 2026 usa'},   │
+│  {'query': 'Breaking tech news november 30 2026 live'}, {'query': 'Trending tech news'}, {'query':     │
+│  'Technology news today in the world'}, {'query': 'Most reliable tech news'}, {'query': 'Cool tech     │
+│  news'}, {'query': 'Tech news this week'}, {'query': 'Tech news ideas'}, {'query': 'Latest technology  │
+│  news in computers'}], 'credits': 1}                                                                   │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────── ✅ Tool Execution Completed (#3) ───────────────────────────────────╮
+│                                                                                                        │
+│  Tool Completed                                                                                        │
+│  Tool: search_the_internet_with_serper                                                                 │
+│  Output: {'searchParameters': {'q': 'technology headlines November 30 2026', 'type': 'search', 'num':  │
+│  10, 'engine': 'google'}, 'organic': [{'title': 'Ericsson Mobility Report November 2026: the green     │
+│  shoots of GenAI traffic are growing', 'link':                                                         │
+│  'https://www.prnewswire.com/news-releases/ericsson-mobility-report-november-2026-the-green-shoots-of  │
+│  -genai-traffic-are-growing-302952376.html', 'snippet': 'The November 2026 Ericsson Mobility Report    │
+│  (EMR) covers a new forecast timeframe - from 2026 through the end of 2032. While the GenAI growth     │
+│  ...', 'position': 1}, {'title': "Jensen Huang's Congress Testimony: Why It Matters for AI", 'link':   │
+│  'https://emergent.sh/news/jensen-huang-s-congress-testimony-why-it', 'snippet': 'Nvidia CEO Jensen    │
+│  Huang testified before Congress on November 30, 2026, addressing AI chip exports and national         │
+│  security concerns.', 'position': 2}, {'title': 'Daily Tech Insights — Monday, November 30, 2026',     │
+│  'link': 'https://www.youtube.com/watch?v=ZUzqwn5lLHw', 'snippet': "Nov 30: Unverified CVEs, vendor    │
+│  liability, and AI voice traps A quick, no-fluff rundown of the day's tech news and one ...",          │
+│  'position': 3}, {'title': 'Asia shares bounce, Nvidia under the microscope', 'link':                  │
+│  'https://www.reuters.com/world/china/global-markets-global-markets-2026-11-30/', 'snippet': 'While    │
+│  Nvidia\'s stock rallied 20% last week, it was still down 26% for \u200bNovember as a whole and $2.2   │
+│  trillion short of its October peak. "Our ...', 'position': 4}, {'title': 'Nokia and Utility Connect   │
+│  agree multi-year deal to modernize the Netherlands critical networks on 450 MHz band', 'link':        │
+│  'https://www.globenewswire.com/news-release/2026/11/30/3411669/0/en/nokia-and-utility-connect-agree-  │
+│  multi-year-deal-to-modernize-the-netherlands-critical-networks-on-450-mhz-band.html', 'snippet':      │
+│  'Press Release Nokia and Utility Connect agree multi-year deal to modernize the Netherlands critical  │
+│  networks on 450 MHz band 30 November 2026', 'position': 5}, {'title': 'Android Malware Targets 182    │
+│  Banks and Uses AI to Find Victims With the Most Money', 'link':                                       │
+│  'https://thehackernews.com/2026/11/android-malware-targets-182-banks-and.html?m=1', 'snippet':        │
+│  'Android Malware Targets 182 Banks and Uses AI to Find Victims With the Most Money. Ravie Lakshmanan  │
+│  Nov 30, 2026 ...', 'position': 6}, {'title': "Thales Alenia Space Advances Europe's Quantum           │
+│  Satellite Communications Project", 'link':                                                            │
+│  'https://thequantuminsider.com/2026/11/30/thales-alenia-space-europe-quantum-satellite-communication  │
+│  s/', 'snippet': 'Space has signed two contract amendments advance the TeQuantS project, which is      │
+│  developing technologies for satellite-based quantum ...', 'position': 7}, {'title': 'Huawei\'s Real   │
+│  5G Microwave Backhaul Solution Wins "Connectivity Solution of the Year" at Africa Tech Festival       │
+│  2026', 'link': 'https://www.huawei.com/en/news/2026/11/atf-connectivity-solution-award', 'snippet':   │
+│  'Huawei\'s Real 5G Microwave Backhaul Solution Wins "Connectivity Solution of the Year" at Africa     │
+│  Tech Festival 2026. Nov 30, 2026.', 'position': 8}], 'peopleAlsoAsk': [{'question': 'What are the     │
+│  latest tech headlines?', 'snippet': '', 'title': '', 'link': ''}, {'question': 'What will technology  │
+│  be like in 2026?', 'snippet': '', 'title': '', 'link': ''}, {'question': "What's going on in tech     │
+│  right now?", 'snippet': '', 'title': '', 'link': ''}], 'credits': 1}                                  │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[Finalize] todos_count=0, todos_with_results=0
+╭──────────────────────────────────────── ✅ Agent Final Answer ─────────────────────────────────────────╮
+│                                                                                                        │
+│  Agent: Tech News Researcher                                                                           │
+│                                                                                                        │
+│  Final Answer:                                                                                         │
+│  Here are the top 3 breaking technology news stories from November 30, 2026:                           │
+│                                                                                                        │
+│  1. **Nvidia CEO Jensen Huang's Congress Testimony: Why It Matters for AI**                            │
+│     - Nvidia CEO Jensen Huang testified before Congress on November 30, 2026, addressing critical      │
+│  issues around AI chip exports and national security concerns. [Read more                              │
+│  here](https://emergent.sh/news/jensen-huang-s-congress-testimony-why-it).                             │
+│                                                                                                        │
+│  2. **Android Malware Targets 182 Banks and Uses AI to Find Victims With the Most Money**              │
+│     - A new strain of Android malware has been identified, specifically designed to target 182 banks   │
+│  while leveraging AI to identify the highest-value victims. [Read more                                 │
+│  here](https://thehackernews.com/2026/11/android-malware-targets-182-banks-and.html?m=1).              │
+│                                                                                                        │
+│  3. **Nokia and Utility Connect Agree Multi-Year Deal to Modernize the Netherlands' Critical           │
+│  Networks**                                                                                            │
+│     - Nokia has partnered with Utility Connect to implement a multi-year project aimed at modernizing  │
+│  critical communication networks in the Netherlands, focusing on the 450 MHz band. [Read more          │
+│  here](https://www.globenewswire.com/news-release/2026/11/30/3411669/0/en/nokia-and-utility-connect-a  │
+│  gree-multi-year-deal-to-modernize-the-netherlands-critical-networks-on-450-mhz-band.html).            │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭────────────────────────────────────────── 📋 Task Completion ──────────────────────────────────────────╮
+│                                                                                                        │
+│  Task Completed                                                                                        │
+│  Name: Search the web for the top 3 breaking technology news stories published on November 30, 2026.   │
+│  Ignore old articles from previous years. For each story, provide the headline and a 1-sentence        │
+│  summary.                                                                                              │
+│  Agent: Tech News Researcher                                                                           │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────────── 📋 Task Started ────────────────────────────────────────────╮
+│                                                                                                        │
+│  Task Started                                                                                          │
+│  Name: Using ONLY the 3 tech news stories provided in the context from the Researcher, write a         │
+│  newsletter following this exact 5-line structure:                                                     │
+│  Line 1: Tech in 5 lines                                                                               │
+│  Line 2: 1. <first story, one concise sentence>                                                        │
+│  Line 3: 2. <second story, one concise sentence>                                                       │
+│  Line 4: 3. <third story, one concise sentence>                                                        │
+│  Line 5: Why it matters: <one concise sentence>                                                        │
+│  ID: bd3bf106-d0c8-4604-9069-0ca210d2392c                                                              │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────────── 🤖 Agent Started ───────────────────────────────────────────╮
+│                                                                                                        │
+│  Agent: Tech Newsletter Writer                                                                         │
+│                                                                                                        │
+│  Task: Using ONLY the 3 tech news stories provided in the context from the Researcher, write a         │
+│  newsletter following this exact 5-line structure:                                                     │
+│  Line 1: Tech in 5 lines                                                                               │
+│  Line 2: 1. <first story, one concise sentence>                                                        │
+│  Line 3: 2. <second story, one concise sentence>                                                       │
+│  Line 4: 3. <third story, one concise sentence>                                                        │
+│  Line 5: Why it matters: <one concise sentence>                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+[Finalize] todos_count=0, todos_with_results=0
+╭──────────────────────────────────────── ✅ Agent Final Answer ─────────────────────────────────────────╮
+│                                                                                                        │
+│  Agent: Tech Newsletter Writer                                                                         │
+│                                                                                                        │
+│  Final Answer:                                                                                         │
+│  Tech in 5 lines                                                                                       │
+│  1. Nvidia CEO Jensen Huang testified before Congress on AI chip exports and national security.        │
+│  2. A new Android malware strain targets 182 banks, using AI to find high-value victims.               │
+│  3. Nokia and Utility Connect signed a multi-year deal to modernize critical networks in the           │
+│  Netherlands.                                                                                          │
+│  Why it matters: These developments highlight significant trends in AI security, cybercrime, and       │
+│  infrastructure modernization.                                                                         │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭────────────────────────────────────────── 📋 Task Completion ──────────────────────────────────────────╮
+│                                                                                                        │
+│  Task Completed                                                                                        │
+│  Name: Using ONLY the 3 tech news stories provided in the context from the Researcher, write a         │
+│  newsletter following this exact 5-line structure:                                                     │
+│  Line 1: Tech in 5 lines                                                                               │
+│  Line 2: 1. <first story, one concise sentence>                                                        │
+│  Line 3: 2. <second story, one concise sentence>                                                       │
+│  Line 4: 3. <third story, one concise sentence>                                                        │
+│  Line 5: Why it matters: <one concise sentence>                                                        │
+│  Agent: Tech Newsletter Writer                                                                         │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─────────────────────────────────────────── Crew Completion ────────────────────────────────────────────╮
+│                                                                                                        │
+│  Crew Execution Completed                                                                              │
+│  Name: crew                                                                                            │
+│  ID: d88e2c13-c691-4878-81d1-f552b385505a                                                              │
+│  Final Output: Tech in 5 lines                                                                         │
+│  1. Nvidia CEO Jensen Huang testified before Congress on AI chip exports and national security.        │
+│  2. A new Android malware strain targets 182 banks, using AI to find high-value victims.               │
+│  3. Nokia and Utility Connect signed a multi-year deal to modernize critical networks in the           │
+│  Netherlands.                                                                                          │
+│  Why it matters: These developments highlight significant trends in AI security, cybercrime, and       │
+│  infrastructure modernization.                                                                         │
+│                                                                                                        │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────────────── Tracing Status ────────────────────────────────────────────╮
+│                                                                                                        │
+│  Info: Tracing is disabled.                                                                            │
+│                                                                                                        │
+│  To enable tracing, do any one of these:                                                               │
+│  • Set tracing=True in your Crew/Flow code                                                             │
+│  • Set CREWAI_TRACING_ENABLED=true in your project's .env file                                         │
+│  • Run: crewai traces enable                                                                           │
+│                                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+================ FINAL OUTPUT ================
+
+Tech in 5 lines  
+1. Nvidia CEO Jensen Huang testified before Congress on AI chip exports and national security.  
+2. A new Android malware strain targets 182 banks, using AI to find high-value victims.  
+3. Nokia and Utility Connect signed a multi-year deal to modernize critical networks in the Netherlands.  
+Why it matters: These developments highlight significant trends in AI security, cybercrime, and infrastructure modernization.
+(venv) PS C:\Beni\GEN AI\GenAI_Projects\Week4\Day4\TwoAgentsNews_NewLetter> 
