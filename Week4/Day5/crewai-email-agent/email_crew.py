@@ -16,12 +16,14 @@ APPROVER_EMAIL = "beni.sheela@gmail.com"
 SERVER_HOST = "127.0.0.1"
 SERVER_PORT = 8000
 BASE_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
-APPROVAL_TOKEN = secrets.token_urlsafe(16)
+
+# Holds the latest valid token so older rejected emails cannot be clicked
+token_store = {"current": ""}
 
 llm = LLM(model="openai/gpt-4o-mini", temperature=0.7)
 
 
-# 2. Shared SMTP Helper (supports plain text + optional HTML)
+# 2. Shared SMTP Helper (plain text + optional HTML)
 def send_smtp_email(to_email: str, subject: str, body: str, html_body: str = None):
     sender_email = os.getenv("SENDER_EMAIL", "").strip()
     sender_password = os.getenv("SENDER_APP_PASSWORD", "").replace(" ", "").strip()
@@ -46,18 +48,20 @@ def send_smtp_email(to_email: str, subject: str, body: str, html_body: str = Non
         smtp.send_message(msg)
 
 
-# 3. Custom Tool for Agent 2: Send HTML Approval Email with Buttons
+# 3. Custom Tool (Used by Agent 2 and Agent 3)
 @tool("Send Approval Email")
 def send_approval_email(email_draft: str) -> str:
-    """Sends the verified email draft to beni.sheela@gmail.com with Approve and Reject buttons."""
-    approve_url = f"{BASE_URL}/approve?token={APPROVAL_TOKEN}"
-    reject_url = f"{BASE_URL}/reject?token={APPROVAL_TOKEN}"
+    """Sends the email draft to beni.sheela@gmail.com with Approve and Reject buttons."""
+    # Generate a fresh token for every new approval email
+    token_store["current"] = secrets.token_urlsafe(16)
+    approve_url = f"{BASE_URL}/approve?token={token_store['current']}"
+    reject_url = f"{BASE_URL}/reject?token={token_store['current']}"
 
     subject = "Action Required: Approve Client Thank-You Email"
     plain_body = (
         f"Hi Beni,\n\nPlease review the draft below:\n\n{email_draft}\n\n"
         f"Approve & Send: {approve_url}\n"
-        f"Reject: {reject_url}\n"
+        f"Reject & Rewrite: {reject_url}\n"
     )
 
     safe_draft = html.escape(email_draft).replace("\n", "<br>")
@@ -65,7 +69,7 @@ def send_approval_email(email_draft: str) -> str:
     <html>
       <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
         <p>Hi Beni,</p>
-        <p>Here is the verified and edited client thank-you email for your approval:</p>
+        <p>Here is the client thank-you email for your approval:</p>
         <div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 16px; margin: 16px 0;">
           {safe_draft}
         </div>
@@ -76,7 +80,7 @@ def send_approval_email(email_draft: str) -> str:
           </a>
           <a href="{reject_url}"
              style="display: inline-block; padding: 12px 24px; background-color: #dc3545; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">
-            Reject
+            Reject &amp; Rewrite
           </a>
         </div>
       </body>
@@ -120,7 +124,23 @@ email_verifier = Agent(
     verbose=True
 )
 
-# 6. Task 1: Write the Email
+# 6. Agent 3: Email Rewriter (Triggered on Rejection)
+email_rewriter = Agent(
+    role="Senior Email Revision Specialist",
+    goal=(
+        "Rewrite rejected client emails with a fresher, warmer, and clearer phrasing, "
+        "then send the revised draft to beni.sheela@gmail.com for approval."
+    ),
+    backstory=(
+        "You specialize in turning rejected drafts into standout client emails. "
+        "You keep them concise (under 120 words), natural, and genuinely appreciative."
+    ),
+    tools=[send_approval_email],
+    llm=llm,
+    verbose=True
+)
+
+# 7. Tasks for Initial Crew (Agent 1 -> Agent 2)
 write_email_task = Task(
     description=(
         "Write a short thank-you email to our client, {client_name}, "
@@ -135,7 +155,6 @@ write_email_task = Task(
     agent=email_writer
 )
 
-# 7. Task 2: Verify & Send Approval Email
 verify_and_send_approval_task = Task(
     description=(
         "1. Review the drafted email from the Client Communications Specialist.\n"
@@ -152,16 +171,42 @@ verify_and_send_approval_task = Task(
     context=[write_email_task]
 )
 
-# 8. Assemble the Crew
-email_crew = Crew(
+# 8. Task for Revision Crew (Agent 3)
+rewrite_and_resend_task = Task(
+    description=(
+        "The following thank-you email to {client_name} (for {reason}, signed by {sender_name}) "
+        "was REJECTED during human review (Revision #{attempt}):\n\n"
+        "{rejected_email}\n\n"
+        "1. Rewrite this email from scratch with a noticeably fresher, warmer, and more engaging tone.\n"
+        "2. Keep it under 120 words with a clear Subject line.\n"
+        "3. Use the 'Send Approval Email' tool to send the newly rewritten email to beni.sheela@gmail.com.\n"
+        "4. Return ONLY the rewritten email (Subject and body)."
+    ),
+    expected_output=(
+        "The rewritten email formatted strictly as:\n"
+        "Subject: <subject line>\n\n"
+        "<email body>"
+    ),
+    agent=email_rewriter
+)
+
+# 9. Assemble the Crews
+initial_crew = Crew(
     agents=[email_writer, email_verifier],
     tasks=[write_email_task, verify_and_send_approval_task],
     process=Process.sequential,
     verbose=True
 )
 
+rewrite_crew = Crew(
+    agents=[email_rewriter],
+    tasks=[rewrite_and_resend_task],
+    process=Process.sequential,
+    verbose=True
+)
 
-# 9. Helper to Parse Subject/Body and Send Final Email to Client
+
+# 10. Helper to Parse Subject/Body and Send Final Email to Client
 def send_final_client_email(to_email: str, raw_email_text: str):
     lines = raw_email_text.strip().splitlines()
     subject = "Thank You!"
@@ -176,8 +221,8 @@ def send_final_client_email(to_email: str, raw_email_text: str):
     print(f"\nFinal approved email successfully sent to client: {to_email}!")
 
 
-# 10. Local Web Server to Wait for Approve / Reject Button Click
-def wait_for_email_decision(client_email: str, final_email: str):
+# 11. Local Web Server to Wait for Approve / Reject Click
+def wait_for_email_decision(client_email: str, current_email: str) -> str:
     decision = {"status": None}
 
     class ApprovalHandler(BaseHTTPRequestHandler):
@@ -186,14 +231,14 @@ def wait_for_email_decision(client_email: str, final_email: str):
             params = parse_qs(parsed.query)
             token = params.get("token", [""])[0]
 
-            if token != APPROVAL_TOKEN:
+            if token != token_store["current"]:
                 self.send_response(403)
                 self.end_headers()
-                self.wfile.write(b"Invalid or expired approval link.")
+                self.wfile.write(b"Invalid or expired approval link. Please check your latest email.")
                 return
 
             if parsed.path == "/approve":
-                send_final_client_email(to_email=client_email, raw_email_text=final_email)
+                send_final_client_email(to_email=client_email, raw_email_text=current_email)
                 decision["status"] = "approved"
                 self.send_response(200)
                 self.send_header("Content-type", "text/html")
@@ -203,31 +248,31 @@ def wait_for_email_decision(client_email: str, final_email: str):
                 )
             elif parsed.path == "/reject":
                 decision["status"] = "rejected"
-                print("\nEmail was REJECTED. Nothing was sent to the client.")
+                print("\nEmail REJECTED. Triggering Agent 3 to rewrite and resend for approval...")
                 self.send_response(200)
                 self.send_header("Content-type", "text/html")
                 self.end_headers()
                 self.wfile.write(
-                    b"<h2>Rejected</h2><p>The email was cancelled and was NOT sent to the client.</p>"
+                    b"<h2>Rejected</h2><p>Agent 3 is rewriting the email now. Check your inbox shortly for the new version.</p>"
                 )
             else:
                 self.send_response(404)
                 self.end_headers()
 
         def log_message(self, format, *args):
-            pass  # Keeps terminal output clean
+            pass
 
     server = HTTPServer((SERVER_HOST, SERVER_PORT), ApprovalHandler)
     print(f"\nWaiting for your click in Gmail ({APPROVER_EMAIL})...")
-    print("Keep this terminal open until you click Approve or Reject.\n")
 
     while decision["status"] is None:
         server.handle_request()
 
     server.server_close()
+    return decision["status"]
 
 
-# 11. Run the Workflow
+# 12. Run the Workflow with Rejection Loop
 if __name__ == "__main__":
     client_name = input("Enter the client's name: ").strip()
     client_email = input("Enter the client's email address: ").strip()
@@ -235,14 +280,28 @@ if __name__ == "__main__":
     if not client_name or not client_email:
         raise ValueError("Client name and email address are required.")
 
-    inputs = {
+    base_inputs = {
         "client_name": client_name,
         "reason": "choosing our team for the Q4 automation rollout and for a smooth kickoff call today",
         "sender_name": "Beni"
     }
 
-    result = email_crew.kickoff(inputs=inputs)
-    final_email = str(result)
+    # Step 1: Run Agent 1 (Writer) -> Agent 2 (Verifier & Approval Sender)
+    current_email = str(initial_crew.kickoff(inputs=base_inputs))
 
-    # Wait for you to click Approve or Reject in the email
-    wait_for_email_decision(client_email=client_email, final_email=final_email)
+    # Step 2: Wait for approval; if rejected, run Agent 3 and loop
+    attempt = 1
+    while True:
+        status = wait_for_email_decision(client_email=client_email, current_email=current_email)
+
+        if status == "approved":
+            break
+
+        # Rejected -> Agent 3 rewrites and sends a fresh approval email
+        rewrite_inputs = {
+            **base_inputs,
+            "rejected_email": current_email,
+            "attempt": attempt
+        }
+        current_email = str(rewrite_crew.kickoff(inputs=rewrite_inputs))
+        attempt += 1
