@@ -1,0 +1,115 @@
+Project Specification: E-Commerce Support Agent (Cosmetics Domain)
+1. Project Overview
+Application Name: E-Commerce Support Agent (Cosmetic Products)
+
+Tech Stack:
+
+Multi-Agent Orchestration: CrewAI Framework
+
+LLM Provider: OpenAI API (e.g., gpt-4o-mini loaded via OPENAI_API_KEY in .env)
+
+Backend: FastAPI (RESTful API exposing agent endpoints and handling file/email I/O)
+
+Frontend / UI: Streamlit (Interactive chat interface with session tracking and order feedback)
+
+Data Storage: Microsoft Excel (.xlsx via pandas / openpyxl) and flat text files
+
+2. Directory & Data Structure
+Plaintext
+Ecommerce-Support-Agent/
+├── .env                              # OPENAI_API_KEY, SMTP credentials (EMAIL_USER, EMAIL_PASS)
+├── requirements.txt                  # crewai, fastapi, uvicorn, streamlit, pandas, openpyxl, python-dotenv, filelock
+├── Backend/
+│   ├── main.py                       # FastAPI server entry point & endpoints
+│   ├── crew.py                       # CrewAI Agents, Tasks, Guardrails, and Crew execution
+│   ├── tools.py                      # Custom @tool functions for Excel, FAQ, Email, and Memory
+│   └── Data/
+│       ├── Inventory_Detail.xlsx     # Standard .xlsx workbook for product catalog & orders
+│       ├── FAQ_Questions.txt         # Official cosmetic store policies and FAQs
+│       └── History.txt               # Persistent, session-indexed long-term conversation log
+└── Frontend/
+    └── app.py                        # Streamlit chat application
+Excel Workbook Schema (Backend/Data/Inventory_Detail.xlsx)
+File Format Requirement: Must use the standard .xlsx extension (Inventory_Detail.xlsx) to ensure full compatibility with pandas and openpyxl.
+
+Sheet 1: Product_Stock_Detail
+
+Columns: ProductID, Product Name, Price, Quantity
+
+Sheet 2: Order_Detail
+
+Columns: OrderID, ProductID, ProductName, Price, Quantity, Name, CustomerEmail, Status
+
+3. Multi-Agent Architecture & Workflows
+A Manager/Router Agent (or hierarchical CrewAI process) analyzes incoming user requests, enforces domain guardrails, and delegates tasks to two specialized agents:
+
+Agent 1: Order Agent
+Handles product discovery, cart management, stock validation, and order processing.
+
+Cart Queries & Stock Validation (Product_Stock_Detail):
+
+Fetches product availability, pricing, and stock levels from Product_Stock_Detail.
+
+Stock Check Rule: Users can only add items to their cart or place an order if the requested quantity is less than or equal to the available Quantity in Product_Stock_Detail.
+
+Out-of-Stock Recommendation: If an item is out of stock (Quantity == 0) or insufficient stock exists, the agent informs the user and recommends similar in-stock cosmetic products from Product_Stock_Detail.
+
+Order Finalization & Fulfillment:
+
+Once the user confirms and finalizes their order (providing Name and CustomerEmail), the system executes a thread-safe, atomic transaction:
+
+Acquires a file lock on Inventory_Detail.xlsx.
+
+Re-verifies stock availability to prevent overselling.
+
+Generates a unique OrderID (e.g., ORD-1001 or UUID-based).
+
+Appends the new order record to the Order_Detail sheet with Status set to "Confirmed".
+
+Deducts the ordered quantity from the corresponding product's Quantity in Product_Stock_Detail.
+
+Saves the workbook and releases the file lock.
+
+Order Status Queries (Order_Detail):
+
+Verifies and retrieves existing order details when a user provides their OrderID or CustomerEmail.
+
+Agent 2: Support Agent
+Handles policy inquiries and human-in-the-loop escalations.
+
+FAQ & Policy Queries (Backend/Data/FAQ_Questions.txt):
+
+Answers questions strictly using the information contained in Backend/Data/FAQ_Questions.txt (e.g., ingredients, skin-type suitability, returns, shipping).
+
+Must not hallucinate or invent policies outside the provided text document.
+
+Escalation Handling:
+
+Triggered when a user expresses dissatisfaction, reports a damaged/wrong product, or explicitly requests human assistance.
+
+Action: Sends an automated escalation email via SMTP to beni.sheela@gmail.com containing the customer's details, order ID (if applicable), and issue summary.
+
+Response: Provides reassuring, positive feedback confirming to the user that their issue has been escalated to the support team.
+
+4. System-Wide Rules, Persistence & Guardrails
+Long-Term Memory (Backend/Data/History.txt)
+Every user query and agent response is persisted to Backend/Data/History.txt.
+
+Structured Session Indexing: Each log entry is formatted with a timestamp, unique session ID (generated per Streamlit user session), and speaker role:
+
+Plaintext
+[YYYY-MM-DD HH:MM:SS] [SESSION_ID] [USER]: <user_message>
+[YYYY-MM-DD HH:MM:SS] [SESSION_ID] [AGENT]: <agent_response>
+Before generating a response, agents retrieve recent entries matching the active SESSION_ID from History.txt to maintain clean, isolated multi-turn context (e.g., remembering products discussed for the cart without mixing up different users).
+
+Data Integrity & Concurrency Control
+Because FastAPI handles concurrent requests, all read/write operations on Backend/Data/Inventory_Detail.xlsx and Backend/Data/History.txt inside tools.py must be wrapped with Python's threading.Lock() or filelock.
+
+This prevents race conditions, file corruption, and negative inventory counts when multiple orders or chat messages are processed simultaneously.
+
+Input & Output Guardrails (Strict Domain Filtering)
+Scope: Strictly restricted to cosmetic products, shopping cart operations, order tracking, store FAQs, and customer support escalations.
+
+Input Filter: Off-topic queries (e.g., coding, politics, general trivia, unrelated medical advice) are intercepted at the API/router layer before agent execution and politely declined.
+
+Output Filter: CrewAI task guardrails validate the final response before returning it to FastAPI/Streamlit to ensure no off-topic content, system prompts, or internal file paths are exposed.

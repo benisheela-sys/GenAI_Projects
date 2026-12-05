@@ -1,0 +1,10 @@
+crewai
+fastapi
+uvicorn
+streamlit
+requests
+pandas
+openpyxl
+python-dotenv
+filelock
+openai
