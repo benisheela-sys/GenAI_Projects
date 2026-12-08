@@ -11,8 +11,14 @@ BACKEND_URL = (os.getenv("BACKEND_URL") or "").strip().rstrip("/")
 if not BACKEND_URL:
     raise ValueError("BACKEND_URL is not set in the .env file.")
 
-st.set_page_config(page_title="Cosmetic Store Support", page_icon="💄", layout="wide")
-st.title("💄 Cosmetic E-Commerce Support Agent")
+st.set_page_config(
+    page_title="BlushBot — Smart Cosmetic Store & Support",
+    page_icon="🌸",
+    layout="wide",
+)
+
+st.title("🌸 BlushBot")
+st.caption("Smart Cosmetic Store & Support — Discover products, place orders, track deliveries & get instant help")
 
 if "session_id" not in st.session_state:
     st.session_state.session_id = str(uuid.uuid4())[:8]
@@ -226,7 +232,7 @@ for idx, msg in enumerate(st.session_state.messages):
         else:
             st.markdown(msg["content"])
 
-if prompt := st.chat_input("Ask about products, place an order, check FAQs, or escalate an issue..."):
+if prompt := st.chat_input("Ask BlushBot about products, place an order, check FAQs, or escalate an issue..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
