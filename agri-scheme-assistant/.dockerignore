@@ -2,3 +2,7 @@
 !requirements.txt
 !backend.py
 !frontend.py
+!guardrails.py
+!.streamlit/config.toml
+!requirements-eval.txt
+!evals/*.py

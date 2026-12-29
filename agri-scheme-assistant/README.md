@@ -10,6 +10,8 @@ An AI-powered conversational assistant designed to help farmers and agricultural
 
 *   **Intelligent Document Validation:** Features an LLM-powered gatekeeper that strictly analyzes uploaded PDFs, automatically rejecting documents that aren't related to agricultural government schemes or farming policies.
 *   **Conversational RAG:** Chat with official documents using a Retrieval-Augmented Generation pipeline (LangChain, FAISS, and OpenAI) that remembers chat history for contextual follow-up questions.
+*   **Guardrails:** Personal numbers (Aadhaar, PAN, bank, phone) are removed before anything reaches the AI. Off-topic, harmful and rule-breaking questions are refused, and answers the documents don't support are replaced.
+*   **DeepEval Test Suite:** Measures faithfulness, relevancy and correctness of the answers, and tests the guardrails.
 *   **Dynamic Follow-up Suggestions:** Context-aware suggested prompts (e.g., PM-KISAN, PMFBY) help guide users who might not know what to ask.
 *   **Observability Mode:** Built-in toggles for LangSmith trace tracking to monitor LLM performance and token usage.
 *   **English and Tamil:** Ask in either language and choose the language of the answers.
@@ -95,6 +97,12 @@ docker compose up -d --build --wait
 ```
 
 The app opens at `http://localhost:8520`. The backend is not reachable from outside Docker. Set `UPLOAD_PASSWORD` in `.env` before putting the app online. `deploy/nginx.conf` is the nginx site used on the VPS.
+
+### Evaluate with DeepEval
+```bash
+docker compose run --rm --build eval
+```
+This uses your OpenAI key and the documents in `uploaded_schemes`. Run it after changing prompts, models or `guardrails.py`. The questions are in `evals/`; set `EVAL_MODEL` in `.env` to change the judge model.
 
 ---
 

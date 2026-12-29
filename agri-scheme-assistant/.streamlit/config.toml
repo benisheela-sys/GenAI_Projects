@@ -1,0 +1,16 @@
+# One fixed light theme, so text stays readable for visitors whose browser uses dark mode
+[theme]
+base = "light"
+primaryColor = "#2e7d32"
+backgroundColor = "#f7faf5"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1b2e1f"
+linkColor = "#1b5e20"
+borderColor = "#a9c3a4"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#e3eedf"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1b2e1f"
+borderColor = "#a9c3a4"

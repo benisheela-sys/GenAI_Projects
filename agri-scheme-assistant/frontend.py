@@ -11,33 +11,15 @@ UPLOADS_NEED_PASSWORD = os.getenv("UPLOADS_NEED_PASSWORD", "").lower() == "true"
 
 st.set_page_config(page_title="Farmer Government Schemes", layout="wide", page_icon="🌾")
 
-# Custom CSS for background and improved UI
-st.markdown("""
+# Colours come from .streamlit/config.toml. This only adds what the theme cannot do.
+st.html("""
     <style>
-    .stApp { background-color: #f4f7f2; }
-    [data-testid="stSidebar"] { background-color: #e8f0e5; border-right: 1px solid #d1e0cc; }
-    h1, h2, h3 { color: #2e5339 !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    .stChatMessage { background-color: #ffffff; border-radius: 10px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 10px; }
-    .stButton>button { background-color: #4CAF50; color: white; border-radius: 8px; border: none; padding: 10px 20px; transition: all 0.3s ease; }
-    .stButton>button:hover { background-color: #45a049; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-    .stDownloadButton>button { background-color: #f0f0f0; color: #333; padding: 5px 10px; }
-    .stDownloadButton>button:hover { background-color: #e0e0e0; }
-    [data-testid="stFileUploadDropzone"] { background-color: #ffffff; border: 2px dashed #4CAF50; border-radius: 10px; }
-    
-    /* --- New: Feedback Thumbs Styling --- */
-    /* Thumbs Up (First Button) Selected State */
-    [data-testid="stFeedback"] button:nth-of-type(1)[aria-pressed="true"] svg {
-        fill: #4CAF50 !important; /* Green */
-        color: #4CAF50 !important;
-    }
-    
-    /* Thumbs Down (Second Button) Selected State */
-    [data-testid="stFeedback"] button:nth-of-type(2)[aria-pressed="true"] svg {
-        fill: #f44336 !important; /* Red */
-        color: #f44336 !important;
-    }
+    .stChatMessage { background-color: #ffffff; border: 1px solid #cfdfcb; border-radius: 10px; padding: 15px; }
+    /* Selected thumbs: up is green, down is red */
+    [data-testid="stFeedback"] button:nth-of-type(1)[aria-pressed="true"] svg { fill: #2e7d32 !important; color: #2e7d32 !important; }
+    [data-testid="stFeedback"] button:nth-of-type(2)[aria-pressed="true"] svg { fill: #c62828 !important; color: #c62828 !important; }
     </style>
-    """, unsafe_allow_html=True)
+    """)
 
 st.title("🌾 Farmer Government Schemes Assistant")
 st.markdown("Welcome! Upload scheme documents and ask questions to get instant, accurate information.")
@@ -61,10 +43,12 @@ with st.sidebar:
         menu_icon="cast", 
         default_index=0,
         styles={
-            "container": {"padding": "5!important", "background-color": "transparent"},
-            "icon": {"color": "#4CAF50", "font-size": "18px"}, 
-            "nav-link": {"font-size": "16px", "text-align": "left", "margin":"0px", "--hover-color": "#d1e3cb"},
-            "nav-link-selected": {"background-color": "#4CAF50", "color": "white"},
+            "container": {"padding": "5px", "background-color": "#ffffff"},
+            "menu-title": {"color": "#1b2e1f", "font-weight": "600"},
+            "menu-icon": {"color": "#2e7d32"},
+            "icon": {"font-size": "18px"}, 
+            "nav-link": {"font-size": "16px", "color": "#1b2e1f", "text-align": "left", "margin":"0px", "--hover-color": "#d1e3cb"},
+            "nav-link-selected": {"background-color": "#2e7d32", "color": "white"},
         }
     )
 
@@ -112,7 +96,7 @@ with st.sidebar:
         if UPLOADS_NEED_PASSWORD:
             upload_password = st.text_input("Upload password:", type="password")
 
-        if st.button("Upload PDFs") and uploaded_files:
+        if st.button("Upload PDFs", type="primary") and uploaded_files:
             with st.spinner("Validating and Embedding PDFs..."):
                 files_data = [("files", (file.name, file.getvalue(), "application/pdf")) for file in uploaded_files]
                 try:
@@ -194,6 +178,8 @@ st.header("💬 Scheme Query Assistant")
 for idx, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+        if msg.get("notice"):
+            st.warning(msg["notice"])
         
         # Display sources, trace ID, and feedback if available in history
         if msg["role"] == "assistant":
@@ -228,7 +214,7 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "assis
     cols = st.columns(len(suggestions))
     
     for i, suggestion in enumerate(suggestions):
-        if cols[i].button(suggestion, key=f"sugg_{len(st.session_state.messages)}_{i}"):
+        if cols[i].button(suggestion, type="primary", key=f"sugg_{len(st.session_state.messages)}_{i}"):
             st.session_state.trigger_prompt = suggestion
             st.rerun()
 
@@ -236,13 +222,13 @@ if st.session_state.messages and st.session_state.messages[-1]["role"] == "assis
 elif not st.session_state.messages:
     st.markdown("**Suggested Queries:**")
     cols = st.columns(3)
-    if cols[0].button("PM-KISAN Eligibility"):
+    if cols[0].button("PM-KISAN Eligibility", type="primary"):
         st.session_state.trigger_prompt = "What are the eligibility criteria for PM-KISAN?"
         st.rerun()
-    if cols[1].button("Organic Farming Subsidies"):
+    if cols[1].button("Organic Farming Subsidies", type="primary"):
         st.session_state.trigger_prompt = "Are there any subsidies for organic farming?"
         st.rerun()
-    if cols[2].button("Crop Insurance"):
+    if cols[2].button("Crop Insurance", type="primary"):
         st.session_state.trigger_prompt = "How do I claim crop insurance under PMFBY?"
         st.rerun()
 
@@ -295,9 +281,12 @@ if prompt:
                         "role": "assistant", 
                         "content": answer,
                         "sources": sources,
-                        "trace_id": trace_id
+                        "trace_id": trace_id,
+                        "notice": data.get("notice")
                     })
-                    st.session_state.chat_history.append([prompt, answer])
+                    # Refused questions must not influence later answers
+                    if not data.get("blocked"):
+                        st.session_state.chat_history.append([prompt, answer])
                     
                     st.rerun()
                 else:
