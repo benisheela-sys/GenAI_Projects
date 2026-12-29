@@ -1,0 +1,48 @@
+name: agri-scheme-assistant
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # Not published: only the frontend can reach it
+  backend:
+    build: .
+    image: agri-scheme-assistant
+    restart: unless-stopped
+    command: uvicorn backend:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    volumes:
+      - ./uploaded_schemes:/app/uploaded_schemes
+      - ./faiss_index:/app/faiss_index
+    mem_limit: 1500m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    logging: *logging
+
+  frontend:
+    image: agri-scheme-assistant
+    restart: unless-stopped
+    command: streamlit run frontend.py --server.address 0.0.0.0 --server.port 8501 --server.headless true --server.maxUploadSize 20 --browser.gatherUsageStats false
+    environment:
+      API_URL: http://backend:8000
+      UPLOADS_NEED_PASSWORD: ${UPLOAD_PASSWORD:+true}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8520}:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging: *logging
