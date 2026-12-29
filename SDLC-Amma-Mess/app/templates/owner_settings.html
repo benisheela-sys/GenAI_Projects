@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Settings</h1>
+<h2>Order cut-off times</h2>
+{% for m in meals %}<form method="post" action="/owner/meals/{{ m.id }}" class="card">
+<b>{{ m.name_en }} / <span lang="ta">{{ m.name_ta }}</span>: {{ m.cutoff|clock if m.active else 'not served' }}</b>
+<label>Orders close at<input type="time" name="cutoff" required value="{{ old('/owner/meals/%d' % m.id, 'cutoff', m.cutoff.strftime('%H:%M')) }}"></label>
+<label class="choice"><input type="checkbox" name="active" value="1"{{ ' checked' if ticked('/owner/meals/%d' % m.id, 'active', 1, m.active) }}>We serve this meal</label>
+<button>Save {{ m.name_en|lower }}</button></form>{% endfor %}
+<h2>Payments and deliveries</h2>
+<form method="post" action="/owner/settings" class="card">
+<label>UPI ID<input name="upi_id" maxlength="160" autocapitalize="none" value="{{ old('/owner/settings', 'upi_id', settings.upi_id) }}"></label>
+<label>Name on the UPI account<input name="upi_name" maxlength="100" value="{{ old('/owner/settings', 'upi_name', settings.upi_name) }}"></label>
+<label>Warn when an advance balance is below (₹)<input type="number" name="low_balance" min="0" max="10000" required value="{{ old('/owner/settings', 'low_balance', settings.low_balance) }}"></label>
+<label>A delivery is late this many minutes after the cut-off<input type="number" name="late_minutes" min="15" max="600" required value="{{ old('/owner/settings', 'late_minutes', settings.late_minutes) }}"></label>
+<button class="main">Save</button></form>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block main %}
+<form action="/counter/find" class="find"><input name="number" inputmode="numeric" aria-label="Order number" value="{{ number }}"><button>Find</button></form>
+<div class="alert" role="alert"><b>Order not found</b><p>There is no order {{ number }} today. Check the number and try again.</p></div>
+<a class="button plain" href="/counter">Back to the order list</a>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>How to use this app</h1>
+{% if me.role in ('owner', 'counter') %}<h2>Counter</h2>
+<div class="card"><b>Add an order</b><ol><li>Press Add order. Type the customer's phone number and choose the meal.</li><li>Enter the quantities, then pickup or delivery.</li><li>Press Save order. Tell the customer the order number.</li></ol></div>
+<div class="card"><b>New delivery customer</b><p>Open the order and press Set the distance band. The kitchen will not cook the order before that.</p></div>
+<div class="card"><b>Hand over a pickup</b><p>Find the order by its number. Choose Cash, UPI or Not paid, then press Mark picked up. For UPI, check your UPI app first.</p></div>
+<div class="card"><b>Give deliveries to riders</b><p>Open Deliveries, tick the orders, choose the rider and press Give to rider. For an outside rider, type a name, then send them the link.</p></div>
+<div class="card"><b>Cash from riders</b><p>Open Cash check when a rider comes back. Count the cash and enter it. If it does not match, write why.</p></div>
+<div class="card"><b>Top-ups and dues</b><p>Open the customer, then Record a top-up or Record a payment. Money shows who owes and whose balance is low.</p></div>
+<div class="card"><b>Mistakes</b><p>You can change an order until cooking starts. After that, cancel it and add a new one. Ask the owner to undo a wrong money entry.</p></div>{% endif %}
+{% if me.role in ('owner', 'kitchen') %}<h2>Kitchen</h2>
+<div class="card"><ol><li>Open Kitchen. After the cut-off, check the totals and press Start cooking.</li><li>Pack each order and write its number on the packet.</li><li>Press Mark ready on that number.</li><li>If late orders come, Start cooking appears again with only the new ones.</li></ol></div>{% endif %}
+{% if me.role in ('owner', 'rider') %}<h2>Rider</h2>
+<div class="card"><ol><li>Open Deliveries on your phone. Match each packet's number and press Picked up.</li><li>Use Map or Call to reach the customer.</li><li>Collect the amount shown. Choose Cash, UPI or Not paid, then press Delivered.</li><li>Give the cash to the counter. Your page shows how much.</li></ol></div>{% endif %}
+{% if me.role == 'owner' %}<h2>Owner</h2>
+<div class="card"><b>Every day</b><p>Look at the first page for late deliveries, waiting orders and any backup problem.</p></div>
+<div class="card"><b>Every week</b><p>Open Money and ask for old dues. Open Reports to compare the cash and UPI with your own count.</p></div>
+<div class="card"><b>When someone leaves</b><p>Open Staff, edit the person and untick Can sign in. They are signed out at once.</p></div>
+<div class="card"><b>Refunds and corrections</b><p>Open the customer. Only you can refund, or undo a money entry. The old entry stays visible.</p></div>{% endif %}
+<h2>If the app does not open</h2><div class="card"><p>Check the internet first. If it still does not open, write orders on paper with the phone number, items and any money taken, and add them later as late orders.</p></div>
+{% endblock %}

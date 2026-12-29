@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block main %}
+<form action="/counter/find" class="find"><input name="number" inputmode="numeric" aria-label="Order number" value="{{ o.number }}"><button>Find</button></form>
+<div class="card"><div class="row"><h1>Order {{ o.number }}</h1><span class="tag">{{ STATUS[o.status] }}</span></div>
+<p class="muted">{{ o.day|day }} · {{ o.meal.name_en }} · {{ o.handover|capitalize }} · <a href="/counter/customers/{{ o.customer_id }}">{{ o.customer.name }}</a></p>
+{% for i in o['items'] %}<div class="row"><span><b>{{ i.qty }} × {{ i.name_en }}</b> <small lang="ta">{{ i.name_ta }}</small></span><span>₹{{ i.price * i.qty }}</span></div>{% endfor %}
+{% if o.handover == 'delivery' %}<div class="row"><span>Delivery fee</span><span>{{ 'not set' if o.delivery_fee is none else '₹%d' % o.delivery_fee }}</span></div>{% endif %}
+<div class="row total"><span>Total</span><span>₹{{ o.total }}</span></div>
+<p>{% if o.status == 'cancelled' %}{% elif o.pay_method == 'advance' %}<b>Paid from the balance.</b> {{ 'Taken once the distance is set.' if o.waiting else 'Nothing to collect.' }}{% elif not o.finished %}<b>To collect: ₹{{ o.total }}</b>{% elif paid %}<b>Paid by {{ 'UPI' if paid == 'upi' else 'cash' }}.</b>{% else %}<b>Not paid at handover.</b>{% endif %}</p>
+{% if balance < 0 %}<p class="alert">This customer owes ₹{{ -balance }} in total.</p>{% elif low %}<p class="alert">Low balance: ₹{{ balance }}. Ask for a top-up.</p>{% endif %}</div>
+{% if o.waiting %}<p class="alert">This order waits until the customer's distance band is set. It will not be cooked before that.</p><a class="button" href="/counter/customers/{{ o.customer_id }}">Set the distance band</a>
+{% elif o.status == 'received' %}{% if closed %}{{ parts.start_button('/counter/start', '%s.%d' % (o.day, o.meal_id), new, o.meal.name_en) }}{% else %}<p>Orders close at {{ o.meal.cutoff|clock }}. Cooking can start after that.</p>{% endif %}
+{% elif step == 'picked_up' and o.handover == 'delivery' and not o.run %}<a class="button" href="/counter/deliveries">Choose a rider</a>
+{% elif step %}<form method="post" action="/counter/orders/{{ o.id }}/next"><input type="hidden" name="seen" value="{{ o.status }}">{% if collect %}<fieldset><legend>How did they pay ₹{{ o.total }}?</legend><div class="checks">{% for value, label in (('cash', 'Cash'), ('upi', 'UPI'), ('none', 'Not paid')) %}<label class="choice"><input type="radio" name="paid" value="{{ value }}" required>{{ label }}</label>{% endfor %}</div></fieldset>{% endif %}<button class="main">{{ parts.next_label(o, step) }}</button></form>
+{% elif o.status == 'cancelled' %}<p><b>Cancelled.</b> {{ 'The customer was charged ₹%d.' % o.total if o.charged else 'The customer was not charged.' }}</p>
+{% else %}<p><b>Finished.</b></p>{% endif %}
+{% if o.late_reason %}<p>Late order: {{ o.late_reason }}</p>{% endif %}
+{% if o.run %}<p>Rider: {{ o.run.name }}</p>{% endif %}
+{% if o.address %}<p>Deliver to: {{ o.address }}<br>Phone: <a href="tel:{{ o.customer.phone }}">{{ o.customer.phone }}</a></p>{% endif %}
+{% if o.status == 'received' %}<a class="button plain" href="/counter/orders/{{ o.id }}/change">Change this order</a>{% endif %}
+{% if can_cancel %}<details{{ ' open' if error == 'err_charge' }}><summary>Cancel this order</summary><form method="post" action="/counter/orders/{{ o.id }}/cancel"><input type="hidden" name="seen" value="{{ o.status }}">
+{% if closed %}<fieldset><legend>Must the customer still pay ₹{{ o.total }}?</legend><label class="choice"><input type="radio" name="charge" value="yes" required>Yes, charge them</label><label class="choice"><input type="radio" name="charge" value="no">No, do not charge</label></fieldset>{% endif %}
+<button class="danger">Cancel order {{ o.number }}</button></form></details>{% endif %}
+<details><summary>History</summary>{% for e in o.events %}<p>{{ e.at|clock }} {{ STATUS[e.what] }}{{ ', ' ~ e.staff.name if e.staff else ', ' ~ o.run.name if o.run }}</p>{% endfor %}</details>
+{% endblock %}

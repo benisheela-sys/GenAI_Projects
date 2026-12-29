@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Reports</h1>
+<form class="noprint"><label>First day<input type="date" name="first" required value="{{ first }}"></label><label>Last day<input type="date" name="last" required value="{{ last }}"></label><button>Show</button></form>
+<p><b>{{ first|date_only }} {{ first.year }} to {{ last|date_only }} {{ last.year }}</b></p>
+<div class="card"><div class="row"><span>Orders</span><span class="number">{{ sales.orders }}</span></div><div class="row"><span>Sales</span><span class="number">₹{{ sales.meals|sum(attribute=1) }}</span></div>
+<small>Includes open orders and cancelled orders that were charged.{{ ' You also undid ₹%d of charges.' % sales.undone if sales.undone }}</small></div>
+<h2>Sales by meal</h2><table class="lines"><tr><th>Meal</th><th class="n">Orders</th><th class="n">Sales</th></tr>{% for count, amount, name in sales.meals %}<tr><td>{{ name }}</td><td class="n">{{ count }}</td><td class="n">₹{{ amount }}</td></tr>{% endfor %}</table>
+<h2>Sales by item</h2><table class="lines"><tr><th>Item</th><th class="n">Sold</th><th class="n">Sales</th></tr>{% for name, qty, amount in sales['items'] %}<tr><td>{{ name }}</td><td class="n">{{ qty }}</td><td class="n">₹{{ amount }}</td></tr>{% endfor %}<tr><td>Delivery fees</td><td></td><td class="n">₹{{ sales.fees }}</td></tr></table>
+<h2>Money received by person</h2><table class="lines"><tr><th>Who</th><th class="n">Cash</th><th class="n">UPI</th></tr>{% for who, cash, upi in money %}<tr><td>{{ who }}</td><td class="n">{{ cash|money }}</td><td class="n">{{ upi|money }}</td></tr>{% endfor %}<tr><th>Total</th><th class="n">{{ money|sum(attribute=1)|money }}</th><th class="n">{{ money|sum(attribute=2)|money }}</th></tr></table>
+<p class="muted">Money received includes top-ups and old dues, so it differs from sales.</p>
+<h2>Sales by day</h2><table class="lines"><tr><th>Day</th><th class="n">Orders</th><th class="n">Sales</th></tr>{% for count, amount, day in sales.days %}<tr><td>{{ day|date_only }}</td><td class="n">{{ count }}</td><td class="n">₹{{ amount }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ who }}'s deliveries</h1>
+{% if cash %}<p class="good">Cash to hand over: <b>₹{{ cash }}</b></p>{% endif %}
+{% for number in cancelled %}<p class="alert">Order {{ number }} was cancelled. Do not deliver it. If you have it, bring it back.</p>{% endfor %}
+{% for title, found in groups if found %}<h2>{{ title }}: {{ found|length }}</h2>
+{% for o in found %}<div class="card order {{ o.status }}"><div class="row"><span class="number">{{ o.number }}</span><span class="tag">{{ STATUS[o.status] }}</span></div>
+<p><b>{{ o.customer.name }}</b><br>{{ o.address }}</p>
+<p>{% for i in o['items'] %}{{ i.qty }} × {{ i.name_en }}{{ ', ' if not loop.last }}{% endfor %}</p>
+<div class="two"><a class="button plain" href="tel:+91{{ o.customer.phone }}">Call</a><a class="button plain" href="https://www.google.com/maps/search/?api=1&amp;query={{ o.address|urlencode }}" target="_blank" rel="noopener noreferrer">Map</a></div>
+<p class="food">{{ 'Collect ₹%d' % o.total if o.pay_method == 'handover' else 'Nothing to collect' }}</p>
+{% if o.status != 'cooking' %}<form method="post" action="{{ here }}/orders/{{ o.id }}"><input type="hidden" name="seen" value="{{ o.status }}">
+{% if needs_payment(o) %}<fieldset><legend>How did they pay ₹{{ o.total }}?</legend><div class="checks">{% for value, label in (('cash', 'Cash'), ('upi', 'UPI'), ('none', 'Not paid')) %}<label class="choice"><input type="radio" name="paid" value="{{ value }}" required>{{ label }}</label>{% endfor %}</div></fieldset>{% endif %}
+<button{{ ' class=main' if o.status == 'picked_up' and loop.first }}>{{ 'Picked up' if o.status == 'ready' else 'Delivered' }}</button></form>{% endif %}</div>{% endfor %}{% endfor %}
+{% if not groups|selectattr(1)|list %}<p>You have no deliveries now. This page updates by itself.</p>{% endif %}
+{% endblock %}
+{% block end %}{% if not error %}<script src="/static/refresh.js"></script>{% endif %}{% endblock %}

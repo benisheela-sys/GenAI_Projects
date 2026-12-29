@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% macro item_form(i) %}{% set at = "/owner/menu" ~ ("/%d" % i.id if i else "") %}<form method="post" action="{{ at }}">
+<label>Name in English<input name="name_en" required maxlength="60" value="{{ old(at, 'name_en', i.name_en if i) }}"></label>
+<label>Name in Tamil<input name="name_ta" lang="ta" required maxlength="60" value="{{ old(at, 'name_ta', i.name_ta if i) }}"></label>
+<label>Price (₹)<input type="number" name="price" min="1" max="10000" required value="{{ old(at, 'price', i.price if i) }}"></label>
+<fieldset><legend>Offered at</legend><div class="checks">{% for m in meals %}<label class="choice"><input type="checkbox" name="meal" value="{{ m.id }}"{{ ' checked' if ticked(at, 'meal', m.id, i and m in i.meals) }}>{{ m.name_en }}</label>{% endfor %}</div></fieldset>
+<button class="main">{{ 'Save changes' if i else 'Add item' }}</button></form>{% endmacro %}
+{% block main %}
+<h1>Menu</h1>
+{% for i in items %}<div class="card">
+  <form method="post" action="/owner/menu/{{ i.id }}/available" class="row">
+  <div><b>{{ i.name_en }} / <span lang="ta">{{ i.name_ta }}</span>, ₹{{ i.price }}</b><br><small>{{ i.meals|map(attribute='name_en')|join(', ') }}{{ '' if i.available else ' · FINISHED' }}</small></div>
+  <button name="available" value="{{ 0 if i.available else 1 }}" class="{{ '' if i.available else 'main' }}">{{ 'Mark finished' if i.available else 'Make available' }}</button></form>
+  <details{{ ' open' if refused('/owner/menu/%d' % i.id) }}><summary>Edit</summary>{{ item_form(i) }}</details></div>
+{% else %}<p>No items yet. Add the first one below.</p>{% endfor %}
+<h2>Add an item</h2>{{ item_form(None) }}
+{% endblock %}

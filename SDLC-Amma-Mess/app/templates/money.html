@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Money</h1>
+<div class="card"><div class="row"><span>Customers owe</span><span class="number">₹{{ total }}</span></div>
+<div class="row"><span>Advance money you hold</span><span class="number">₹{{ held }}</span></div></div>
+<h2>Dues: {{ dues|length }}</h2>
+{% for c, owed in dues %}<a class="card link" href="/counter/customers/{{ c.id }}"><span><b>{{ c.name }}</b><br>{{ c.phone }}</span><b>₹{{ owed }}</b></a>{% else %}<p>Nobody owes money.</p>{% endfor %}
+<h2>Low balances: {{ low|length }}</h2>
+{% for c, left in low %}<a class="card link" href="/counter/customers/{{ c.id }}"><span><b>{{ c.name }}</b><br>{{ c.phone }}</span><b>₹{{ left }}</b></a>{% else %}<p>No advance customer is low.</p>{% endfor %}
+{% endblock %}

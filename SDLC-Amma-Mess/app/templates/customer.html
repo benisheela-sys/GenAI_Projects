@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% import "customer_fields.html" as cust with context %}
+{% block main %}{% set at = '/counter/customers/%s' % (c.id if c else 'new') %}
+<h1>{{ c.name if c else 'Add a customer' }}</h1>
+{% if c %}{% set at_in = '/counter/customers/%d/receive' % c.id %}{% set at_out = '/owner/customers/%d/refund' % c.id %}
+<div class="card"><div class="row"><b>{{ 'Owes' if balance < 0 else 'Balance' }}</b><span class="number">₹{{ balance|abs }}</span></div>
+{% if low and balance >= 0 %}<p>Low balance. Ask for a top-up.</p>{% endif %}
+{% if c.pay_type == 'advance' or balance < 0 %}<details{{ ' open' if refused(at_in) }}><summary>{{ 'Record a top-up' if c.pay_type == 'advance' else 'Record a payment' }}</summary>{{ cust.money_form(at_in, request_key, '' if c.pay_type == 'advance' else -balance, 'Save money received', False) }}</details>{% endif %}
+{% if me.role == 'owner' and balance > 0 %}<details{{ ' open' if refused(at_out) }}><summary>Refund</summary>{{ cust.money_form(at_out, request_key, '', 'Save refund', True) }}</details>{% endif %}
+<details{{ ' open' if error in ('err_note', 'err_reversed') and not refused(at_out) }}><summary>Latest money entries</summary>
+{% for x in lines %}{% set at_undo = '/owner/ledger/%d/undo' % x.id %}<div class="total"><div class="row"><span>{{ x.at|date }}, {{ ENTRY[x.kind] }}{{ ' %d' % x.order.number if x.order }}{{ ', ' ~ {'cash': 'cash', 'upi': 'UPI'}[x.method] if x.method }}</span><span>{{ x.amount|money }}</span></div>
+<small>{{ x.staff.name if x.staff }}{{ ': ' ~ x.note if x.note }}</small>
+{% if me.role == 'owner' and x.id in undoable %}<details{{ ' open' if refused(at_undo) }}><summary>Undo this entry</summary><form method="post" action="{{ at_undo }}"><label>Reason<input name="note" required maxlength="120" value="{{ old(at_undo, 'note') }}"></label><button class="danger">Undo {{ x.amount|money }}</button></form></details>{% endif %}</div>
+{% else %}<p>Nothing yet.</p>{% endfor %}</details>
+<a class="button plain" href="/counter/customers/{{ c.id }}/statement">Monthly statement</a></div>{% endif %}
+{% for o in waiting or [] %}<p class="alert">Order <a href="/counter/orders/{{ o.id }}">{{ o.number }}</a> ({{ o.day|day }}, {{ o.meal.name_en }}) waits for the distance band.</p>{% endfor %}
+<form method="post" action="{{ at }}"><label>Phone number<input name="phone" type="tel" required maxlength="20" value="{{ old(at, 'phone', c.phone if c) }}"></label>
+{{ cust.fields(at, c, bands) }}
+{% if c %}<label class="choice"><input type="checkbox" name="active" value="1"{{ ' checked' if ticked(at, 'active', 1, c.active) }}>Can order</label>{% endif %}
+<button class="main">Save customer</button></form>
+{% if c %}<p><a class="button plain" href="/counter/new?phone={{ c.phone }}">Add an order for {{ c.name }}</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Today, {{ today.strftime('%A') }} {{ today|date_only }}</h1>
+{% if backup and backup[1] %}<p class="alert"><b>Backup problem.</b> {{ 'The last backup was on %s.' % (backup[0]|date) if backup[0] else 'There is no backup yet.' }} Follow "Check the backups" in docs/go-live.md.</p>{% endif %}
+{% if late %}<div class="alert"><b>Late deliveries: {{ late|length }}</b><br>{% for o in late %}<a href="/counter/orders/{{ o.id }}">{{ o.number }}</a>{{ ' (%s)' % (o.day|day) if o.day != today }}{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+{% if waiting %}<div class="alert"><b>Waiting for a distance band: {{ waiting|length }}</b><br>{% for o in waiting %}<a href="/counter/customers/{{ o.customer_id }}">{{ o.number }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+<div class="card"><div class="row"><span>Orders today</span><span class="number">{{ sales.orders }}</span></div>
+<div class="row"><span>Sales today</span><span class="number">₹{{ sales.meals|sum(attribute=1) }}</span></div>
+<div class="row"><span>Cash received</span><span>{{ cash|money }}</span></div><div class="row"><span>UPI received</span><span>{{ upi|money }}</span></div></div>
+{% if meals %}<h2>Orders by meal</h2>{% for meal, count in meals.items() %}<a class="card link" href="/counter?slot={{ today }}.{{ meal.id }}"><b>{{ meal.name_en }}</b><span>{% for key, label in STATUS.items() if count.get(key) %}{{ label }} {{ count[key] }}{{ ', ' if not loop.last }}{% endfor %}</span></a>{% endfor %}{% endif %}
+{% if sales['items'] %}<h2>Items ordered today</h2><table class="lines">{% for name, qty, amount in sales['items'] %}<tr><td>{{ name }}</td><td class="n">{{ qty }}</td></tr>{% endfor %}</table>{% endif %}
+<h2>Money</h2><a class="card link" href="/counter/money"><span>Customers owe<br>Low balances</span><b>₹{{ total }}<br>{{ low|length }}</b></a>
+{% if not backup %}<p class="muted">Backups are not running on this computer. They start when the app is online.</p>{% elif not backup[1] %}<p class="muted">Last backup: {{ backup[0]|date }}, {{ backup[0]|clock }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% macro fields(at, c, bands) %}
+<label>Name<input name="name" required maxlength="60" value="{{ old(at, 'name', c.name if c) }}"></label>
+<fieldset><legend>How do they pay?</legend>{% for value, label in (('handover', 'At handover, by cash or UPI'), ('advance', 'In advance, from a balance')) %}<label class="choice"><input type="radio" name="pay_type" value="{{ value }}" required{{ ' checked' if ticked(at, 'pay_type', value, c and c.pay_type == value) }}>{{ label }}</label>{% endfor %}</fieldset>
+<label>Delivery address<textarea name="address" maxlength="200" rows="2">{{ old(at, 'address', c.address if c) }}</textarea><small>Leave empty if they always collect</small></label>
+<label>Distance band<select name="band"><option value="">Not set yet</option>{% for b in bands %}<option value="{{ b.id }}"{{ ' selected' if old(at, 'band', c.band_id if c)|string == b.id|string }}>{{ b.label }}, up to {{ b.up_to_km }} km, ₹{{ b.fee }}</option>{% endfor %}</select><small>{{ 'Delivery orders wait until this is set' if bands else 'The owner must add delivery fees first' }}</small></label>
+{% endmacro %}
+{% macro money_form(at, key, amount, label, reason) %}<form method="post" action="{{ at }}"><input type="hidden" name="request_key" value="{{ old(at, 'request_key', key) }}">
+<label>Amount (₹)<input type="number" name="amount" min="1" max="50000" required value="{{ old(at, 'amount', amount) }}"></label>
+<fieldset><legend>Cash or UPI?</legend><div class="checks">{% for value, name in (('cash', 'Cash'), ('upi', 'UPI')) %}<label class="choice"><input type="radio" name="method" value="{{ value }}" required{{ ' checked' if ticked(at, 'method', value) }}>{{ name }}</label>{% endfor %}</div></fieldset>
+<label>{{ 'Reason' if reason else 'Note (optional)' }}<input name="note" maxlength="120"{{ ' required' if reason }} value="{{ old(at, 'note') }}"></label>
+<button class="main">{{ label }}</button></form>{% endmacro %}

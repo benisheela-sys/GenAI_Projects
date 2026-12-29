@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% macro band_form(b) %}{% set at = "/owner/fees" ~ ("/%d" % b.id if b else "") %}<form method="post" action="{{ at }}">
+<label>Label<input name="label" required maxlength="40" placeholder="Near" value="{{ old(at, 'label', b.label if b) }}"></label>
+<label>Up to (km)<input type="number" name="up_to_km" min="0.1" max="5" step="0.1" required value="{{ old(at, 'up_to_km', b.up_to_km if b) }}"></label>
+<label>Fee (₹)<input type="number" name="fee" min="0" max="1000" required value="{{ old(at, 'fee', b.fee if b) }}"></label>
+<button class="main">{{ 'Save changes' if b else 'Add band' }}</button></form>{% endmacro %}
+{% block main %}
+<h1>Delivery fees</h1>
+<p>Staff choose one of these for each customer. The last one should reach 5 km.</p>
+{% for b in bands %}<div class="card"><div class="row"><b>{{ b.label }}: up to {{ b.up_to_km }} km</b><b>₹{{ b.fee }}</b></div>
+<details{{ ' open' if refused('/owner/fees/%d' % b.id) }}><summary>Edit</summary>{{ band_form(b) }}
+<form method="post" action="/owner/fees/{{ b.id }}/remove"><button class="danger">Remove this band</button></form></details></div>
+{% else %}<p>No fees yet. Add the first one below.</p>{% endfor %}
+<h2>Add a distance band</h2>{{ band_form(None) }}
+{% endblock %}

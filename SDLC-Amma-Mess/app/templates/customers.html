@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Customers</h1>
+<form class="find"><input name="q" type="search" aria-label="Name or phone" placeholder="Name or phone" value="{{ q }}"><button>Find</button></form>
+<p><a class="button" href="/counter/customers/new">Add a customer</a></p>
+{% for c in people %}<a class="card link{{ '' if c.active else ' off' }}" href="/counter/customers/{{ c.id }}"><span><b>{{ c.name }}</b><br>{{ c.phone }}</span><span>{{ 'Advance' if c.pay_type == 'advance' else 'At handover' }}<br>{{ c.band.label if c.band else 'No distance band' if c.address else 'Pickup' }}{{ '' if c.active else ', switched off' }}</span></a>
+{% else %}<p>{{ 'No customer matches. Check the name or number.' if q else 'No customers yet.' }}</p>{% endfor %}
+{% if more %}<p>Only the first 50 are shown. Search by name or phone to find others.</p>{% endif %}
+{% endblock %}

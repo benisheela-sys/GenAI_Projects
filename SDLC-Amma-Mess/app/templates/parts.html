@@ -1,0 +1,6 @@
+{% macro chips(slots, current, base, all=False) %}<nav class="chips" aria-label="Meal">
+{% if all %}<a href="{{ base }}"{{ ' aria-current=page' if not current }}>All today</a>{% endif %}
+{% for c in slots %}<a href="{{ base }}?slot={{ c.key }}"{{ ' aria-current=page' if current and c.key == current.key }}>{{ '' if c.day == slots[0].day else 'Tomorrow ' }}{{ c.meal.name_en }}</a>{% endfor %}</nav>{% endmacro %}
+{% macro start_button(action, slot, count, meal) %}<form method="post" action="{{ action }}"><input type="hidden" name="slot" value="{{ slot }}">
+<button class="main">Start cooking all {{ meal|lower }} orders</button><small>Moves {{ count }} new order{{ '' if count == 1 else 's' }} to Cooking.</small></form>{% endmacro %}
+{% macro next_label(o, step) %}{{ {'ready': 'Mark ready', 'delivered': 'Mark delivered'}.get(step) or ('Rider picked up' if o.handover == 'delivery' else 'Mark picked up') }}{% endmacro %}

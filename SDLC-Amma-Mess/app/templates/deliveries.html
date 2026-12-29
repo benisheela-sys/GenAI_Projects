@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block main %}{% set at = '/counter/deliveries' %}
+<h1>Deliveries</h1>
+<h2>No rider yet: {{ free|length }}</h2>
+{% if free %}<form method="post" action="{{ at }}">
+<div>{% for o in free %}<label class="choice card"><input type="checkbox" name="order" value="{{ o.id }}"{{ ' checked' if ticked(at, 'order', o.id) }}><span><b>{{ o.number }}</b> · {{ STATUS[o.status] }} · {{ o.meal.name_en }}{{ '' if o.day == today else ', ' ~ o.day|day }}<br><small>{{ o.address }}{{ ' (' ~ o.customer.band.label ~ ')' if o.customer.band }}</small></span></label>{% endfor %}</div>
+<fieldset><legend>Give the ticked orders to</legend>
+{% for r in riders %}<label class="choice"><input type="radio" name="to" value="staff:{{ r.id }}" required{{ ' checked' if ticked(at, 'to', 'staff:%d' % r.id) }}>{{ r.name }}</label>{% endfor %}
+{% for r in links %}<label class="choice"><input type="radio" name="to" value="round:{{ r.id }}" required{{ ' checked' if ticked(at, 'to', 'round:%d' % r.id) }}>{{ r.name }} (outside, same link)</label>{% endfor %}
+<label class="choice"><input type="radio" name="to" value="outside" required{{ ' checked' if ticked(at, 'to', 'outside') }}>A new outside rider</label>
+<label>Outside rider's name<input name="outside_name" maxlength="60" value="{{ old(at, 'outside_name') }}"><small>Only for a new outside rider. They get a private link for today.</small></label></fieldset>
+<button class="main">Give to rider</button></form>
+{% else %}<p>Every delivery that is cooking or ready has a rider.</p>{% endif %}
+<h2>With riders</h2>
+{% for run, found in rounds %}<div class="card"><h2>{{ run.name }}{{ '' if run.rider_id else ' (outside)' }}</h2>
+{% for o in found %}<div class="row"><span><a href="/counter/orders/{{ o.id }}"><b>{{ o.number }}</b></a> {{ STATUS[o.status] }}</span>{% if o.status != 'picked_up' %}<form method="post" action="/counter/deliveries/orders/{{ o.id }}/remove"><button>Take back</button></form>{% endif %}</div>{% else %}<p>Nothing left to deliver.</p>{% endfor %}
+{% if run.token and run.day == today %}<label>Private link<input readonly value="{{ link(run) }}"></label><p><a class="button plain" href="{{ share(run) }}" target="_blank" rel="noopener noreferrer">Send the link on WhatsApp</a></p>
+<details><summary>Stop this link</summary><form method="post" action="/counter/deliveries/rounds/{{ run.id }}/stop"><p>The rider can no longer open their list. You can still update the orders here.</p><button class="danger">Stop the link</button></form></details>{% endif %}</div>
+{% else %}<p>No deliveries are out.</p>{% endfor %}
+{% endblock %}

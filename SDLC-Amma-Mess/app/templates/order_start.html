@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Add an order</h1>
+<form><label>Customer's phone number<input name="phone" type="tel" required maxlength="20" value="{{ phone }}" autofocus></label>
+<fieldset><legend>Meal</legend>{% for c in slots %}<label class="choice"><input type="radio" name="slot" value="{{ c.key }}" required{{ ' checked' if c.key == slot }}>{{ c.day|day }}, {{ c.meal.name_en }}{% if c.closed %} <small>closed, needs a reason</small>{% endif %}</label>{% endfor %}</fieldset>
+<button class="main">Next</button></form>
+{% endblock %}

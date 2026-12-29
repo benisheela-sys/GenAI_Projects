@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% macro table(rows) %}<table>{% for en, ta, qty in rows %}<tr><td class="food">{{ en }}<br><span lang="ta">{{ ta }}</span></td><td class="qty">{{ qty }}</td></tr>{% endfor %}</table>{% endmacro %}
+{% block main %}
+{{ parts.chips(slots, where, '/kitchen') }}
+{% if where %}<h1>{{ where.day|day }}, {{ where.meal.name_en }} / <span lang="ta">{{ where.meal.name_ta }}</span></h1>
+<p>{{ orders }} order{{ '' if orders == 1 else 's' }}. {% if not where.closed %}Orders are open until {{ where.meal.cutoff|clock }}, so these totals can still change.{% endif %}</p>
+{% if waiting %}<p class="alert">{{ waiting }} more waiting for the counter. Do not cook {{ 'it' if waiting == 1 else 'them' }} yet.</p>{% endif %}
+{% if new and where.closed %}{% if new != orders %}<h2>New orders to add</h2>{{ table(new_totals) }}{% endif %}
+{{ parts.start_button('/kitchen/start', where.key, new, where.meal.name_en) }}{% endif %}
+<h2>Total for this meal</h2>{% if totals %}{{ table(totals) }}{% else %}<p>No orders yet.</p>{% endif %}
+{% if pack %}<h2>To pack: {{ pack|length }}</h2>{% endif %}
+{% for o in pack %}<div class="card order cooking"><div class="row"><span class="number">{{ o.number }}</span><span>{{ 'Delivery' if o.delivery else 'Pickup' }}</span></div>
+{% for en, ta, qty in o['items'] %}<div><span class="food">{{ qty }} × {{ en }}</span> <span lang="ta">{{ ta }}</span></div>{% endfor %}
+<form method="post" action="/kitchen/orders/{{ o.id }}/ready"><input type="hidden" name="slot" value="{{ where.key }}"><button>Mark ready</button></form></div>{% endfor %}
+{% if ready %}<p>Ready or handed over: {{ ready }}</p>{% endif %}
+{% else %}<p>No meals are switched on. The owner can do this in Settings.</p>{% endif %}
+{% endblock %}
+{% block end %}{% if not error %}<script src="/static/refresh.js"></script>{% endif %}{% endblock %}

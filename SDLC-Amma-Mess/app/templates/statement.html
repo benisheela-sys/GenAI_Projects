@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Statement: {{ start.strftime('%B %Y') }}</h1>
+<p><b>{{ c.name }}</b>, {{ c.phone }}</p>
+<form class="find noprint"><input type="month" name="month" aria-label="Month" required value="{{ start.strftime('%Y-%m') }}"><button>Show</button></form>
+<table class="lines"><tr><th>Date</th><th>What</th><th>Amount</th><th>Balance</th></tr>
+<tr><td></td><td>Start of month</td><td></td><td>{{ opening|money }}</td></tr>
+{% for x, after in rows %}<tr><td>{{ x.at|date }}</td><td>{{ ENTRY[x.kind] }}{% if x.order %} {{ x.order.number }}, {{ x.order.meal.name_en }}{% endif %}{{ ', ' ~ {'cash': 'cash', 'upi': 'UPI'}[x.method] if x.method }}</td><td>{{ x.amount|money }}</td><td>{{ after|money }}</td></tr>{% endfor %}
+</table>
+<p class="big">{{ 'Owes' if closing < 0 else 'Balance' }}: ₹{{ closing|abs }}</p>
+<div class="noprint"><a class="button" href="{{ share }}" target="_blank" rel="noopener noreferrer">Send a summary on WhatsApp</a>
+<p>To print, use Print in your browser's menu.</p><a class="button plain" href="/counter/customers/{{ c.id }}">Back to {{ c.name }}</a></div>
+{% endblock %}

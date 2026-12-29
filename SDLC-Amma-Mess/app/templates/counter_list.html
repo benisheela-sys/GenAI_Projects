@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "parts.html" as parts %}
+{% block main %}
+<h1>Orders</h1>
+<form action="/counter/find" class="find"><input name="number" inputmode="numeric" aria-label="Order number" placeholder="Today's order number"><button>Find</button></form>
+{{ parts.chips(slots, chosen, '/counter', True) }}
+{% if chosen and new %}{% if chosen.closed %}{{ parts.start_button('/counter/start', chosen.key, new, chosen.meal.name_en) }}
+{% else %}<p>Orders close at {{ chosen.meal.cutoff|clock }}. Cooking can start after that.</p>{% endif %}{% endif %}
+{% for title, found in groups if found %}<h2>{{ title }}: {{ found|length }}</h2>
+{% for o in found %}{% set step = next_status(o) %}<div class="card order {{ o.status }}{{ ' late' if o.id in late }}">
+<div class="row"><a class="number" href="/counter/orders/{{ o.id }}">{{ o.number }}</a><span class="tag">{{ 'LATE · ' if o.id in late }}{{ STATUS[o.status] }}</span></div>
+<p class="muted">{{ o.day|day }} · {{ o.meal.name_en }} · {{ o.handover|capitalize }} · {{ o.customer.name }}{{ ' · Rider: ' ~ o.run.name if o.run }}</p>
+<p>{% for i in o['items'] %}{{ i.qty }} × {{ i.name_en }}{{ ', ' if not loop.last }}{% endfor %}</p>
+{% if o.waiting %}<a class="button" href="/counter/customers/{{ o.customer_id }}">Set the distance band</a>
+{% elif step == 'picked_up' and o.handover == 'delivery' and not o.run %}<a class="button plain" href="/counter/deliveries">Choose a rider</a>
+{% elif needs_payment(o) %}<a class="button plain" href="/counter/orders/{{ o.id }}">Take ₹{{ o.total }} and {{ 'mark delivered' if step == 'delivered' else 'hand over' }}</a>
+{% elif step %}<form method="post" action="/counter/orders/{{ o.id }}/next"><input type="hidden" name="seen" value="{{ o.status }}"><input type="hidden" name="back" value="{{ chosen.key if chosen else 'all' }}"><button>{{ parts.next_label(o, step) }}</button></form>{% endif %}
+</div>{% endfor %}{% endfor %}
+{% if not groups|selectattr(1)|list %}<p>No open orders here.</p>{% endif %}
+{% if finished %}<details><summary>Finished and cancelled: {{ finished|length }}</summary>
+{% for o in finished %}<a class="card link" href="/counter/orders/{{ o.id }}"><b>{{ o.number }}</b><span>{{ o.customer.name }} · {{ STATUS[o.status] }}</span></a>{% endfor %}</details>{% endif %}
+{% endblock %}
+{% block end %}{% if not error %}<script src="/static/refresh.js"></script>{% endif %}{% endblock %}

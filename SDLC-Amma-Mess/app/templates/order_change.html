@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "order_items.html" as it with context %}
+{% block main %}{% set at = '/counter/orders/%d/change' % o.id %}
+<h1>Change order {{ o.number }}</h1>
+<p class="muted">{{ o.day|day }} · {{ o.meal.name_en }} · {{ o.customer.name }}</p>
+<form method="post" action="{{ at }}"><input type="hidden" name="seen_items" value="{{ seen_items }}">
+<div><h2>Items</h2>{% for i in had.values() %}{{ it.quantity(at, i.item_id, i.name_en, i.name_ta, i.price, i.qty, ', ordered') }}{% endfor %}
+{% for i in items %}{{ it.quantity(at, i.id, i.name_en, i.name_ta, i.price, '') }}{% endfor %}</div>
+{{ it.handover(at, o.handover) }}<small>{{ 'Deliver to: ' ~ o.customer.address if o.customer.address else 'No address saved. Add one to the customer before choosing delivery.' }}</small></fieldset>
+{% if o.customer.pay_type == 'advance' %}{{ it.pay(at, o.pay_method, balance) }}{% endif %}
+<button class="main">Save changes</button><a class="button plain" href="/counter/orders/{{ o.id }}">Go back without saving</a></form>
+{% endblock %}

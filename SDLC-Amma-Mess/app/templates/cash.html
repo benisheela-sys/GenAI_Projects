@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block main %}{% set at = '/counter/cash' %}
+<h1>Cash check</h1>
+<p>Count the cash each rider brings back. UPI is not included.</p>
+{% for name, runs, total, out in people %}<div class="card"><div class="row"><b>{{ name }}</b><span class="number">₹{{ total }}</span></div>
+{% if out %}<p>{{ out }} round{{ '' if out == 1 else 's' }} still out. Check that cash when all its orders are delivered.</p>{% endif %}
+{% if runs %}{% set mine = refused(at) and runs|map('string')|list == typed.getlist('run') %}<form method="post" action="{{ at }}">{% for id in runs %}<input type="hidden" name="run" value="{{ id }}">{% endfor %}<input type="hidden" name="expected" value="{{ total }}">
+<label>Cash you counted (₹)<input type="number" name="counted" min="0" max="200000" required value="{{ typed.get('counted') if mine }}"></label>
+<label>Reason if it does not match<input name="note" maxlength="120" value="{{ typed.get('note') if mine }}"></label>
+<button class="main">Save cash from {{ name }}</button></form>{% endif %}</div>
+{% else %}<p>No rider has cash to hand over.</p>{% endfor %}
+{% if done %}<h2>Latest checks</h2>{% for c in done %}<div class="card"><div class="row"><b>{{ c.name }}, {{ c.at|date }} {{ c.at|clock }}</b><span>₹{{ c.counted }}</span></div>
+<small>{{ 'Matches' if c.counted == c.expected else '₹%d %s' % ((c.counted - c.expected)|abs, 'extra' if c.counted > c.expected else 'missing') }}. Checked by {{ c.staff.name }}{{ ': ' ~ c.note if c.note }}</small></div>{% endfor %}{% endif %}
+{% endblock %}

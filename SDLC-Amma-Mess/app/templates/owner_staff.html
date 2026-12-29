@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% macro role_select(at, saved_role) %}{% set now = old(at, "role", saved_role) %}<label>Role<select name="role" required>{% if not now %}<option value="">Choose</option>{% endif %}{% for r in roles %}<option value="{{ r }}"{{ ' selected' if r == now }}>{{ r|capitalize }}</option>{% endfor %}</select></label>{% endmacro %}
+{% block main %}
+<h1>Staff</h1>
+{% for p in people %}{% set at = "/owner/staff/%d" % p.id %}<div class="card{{ '' if p.active else ' off' }}"><div class="row"><b>{{ p.name }}</b><span>{{ p.role|capitalize }}{{ '' if p.active else ' · switched off' }}</span></div>
+<small>Login: {{ p.login }}</small>
+<details{{ ' open' if refused(at) }}><summary>Edit</summary><form method="post" action="/owner/staff/{{ p.id }}">
+<label>Name<input name="name" required maxlength="60" value="{{ old(at, 'name', p.name) }}"></label>
+{% if p.id == me.id %}<input type="hidden" name="role" value="{{ p.role }}"><input type="hidden" name="active" value="1">
+{% else %}{{ role_select(at, p.role) }}
+<label class="choice"><input type="checkbox" name="active" value="1"{{ ' checked' if ticked(at, 'active', 1, p.active) }}>Can sign in</label>{% endif %}
+<label>New password<input type="password" name="password" minlength="8" maxlength="200" autocomplete="new-password"><small>Leave empty to keep the current one</small></label>
+<button class="main">Save changes</button></form></details></div>{% endfor %}
+<h2>Add a person</h2>
+<form method="post" action="/owner/staff"><label>Name<input name="name" required maxlength="60" value="{{ old('/owner/staff', 'name') }}"></label>
+<label>Login<input name="login" value="{{ old('/owner/staff', 'login') }}" required minlength="3" maxlength="30" autocapitalize="none" autocomplete="off"><small>Small letters, numbers, dots or dashes</small></label>
+<label>Password<input type="password" name="password" required minlength="8" maxlength="200" autocomplete="new-password"><small>At least 8 characters</small></label>
+{{ role_select("/owner/staff", None) }}
+<button class="main">Add person</button></form>
+{% endblock %}

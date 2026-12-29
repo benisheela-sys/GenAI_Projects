@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "customer_fields.html" as cust with context %}{% import "order_items.html" as it with context %}
+{% block main %}{% set at = '/counter/new' %}
+<h1>{{ where.day|day }}, {{ where.meal.name_en }}</h1>
+<p>{{ customer.name if customer else 'New customer' }} · {{ phone }} · <a href="/counter/new?phone={{ phone }}">Change</a></p>
+<form method="post" action="{{ at }}">
+<input type="hidden" name="phone" value="{{ phone }}"><input type="hidden" name="slot" value="{{ where.key }}"><input type="hidden" name="request_key" value="{{ old(at, 'request_key', request_key) }}">
+{% if where.closed %}<label>Reason for the late order<input name="late_reason" required maxlength="120" value="{{ old(at, 'late_reason') }}"><small>Orders closed at {{ where.meal.cutoff|clock }}</small></label>{% endif %}
+{% if not customer %}<h2>New customer</h2>{{ cust.fields(at, None, bands) }}{% endif %}
+<div><h2>Items</h2>{% for i in items %}{{ it.quantity(at, i.id, i.name_en, i.name_ta, i.price, '') }}{% else %}<p>No items are available for this meal. The owner can add them in Menu.</p>{% endfor %}</div>
+{{ it.handover(at, None) }}
+{% if customer %}{% if customer.address %}<small>Deliver to: {{ customer.address }}{{ '' if customer.band_id else ' (distance band not set yet)' }}</small><a href="/counter/customers/{{ customer.id }}">Change the customer's address</a>
+{% else %}<label class="address">Delivery address<textarea name="address" maxlength="200" rows="2">{{ old(at, 'address') }}</textarea></label>{% endif %}{% endif %}
+</fieldset>
+{% if customer and customer.pay_type == 'advance' %}{{ it.pay(at, 'advance', balance) }}{% elif customer and balance < 0 %}<p class="alert">This customer owes ₹{{ -balance }}.</p>{% elif not customer %}<small>A new customer's first order is paid at handover.</small>{% endif %}
+<button class="main">Save order</button></form>
+{% endblock %}
