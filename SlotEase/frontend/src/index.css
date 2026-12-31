@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anek-latin";
+
+@theme {
+  --font-sans: "Anek Latin Variable", system-ui, sans-serif;
+  --color-ink: #14342b;
+  --color-leaf: #0e6b52;
+  --color-mist: #ecf2ef;
+  --color-rule: #c9d6d0;
+  --color-soft: #4d665d;
+  --color-marigold: #f5b301;
+  --color-rose: #a82a43;
+}
+
+@layer base {
+  body { @apply bg-white text-ink antialiased; font-size: 17px; }
+  h1, h2, h3 { @apply font-bold text-balance; }
+  button, a, input, select { @apply outline-offset-2 focus-visible:outline-2 focus-visible:outline-leaf; }
+  button { @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-60; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold; }
+  .btn-main { @apply bg-leaf text-white hover:bg-ink; }
+  .btn-line { @apply border border-rule bg-white hover:border-ink; }
+  .field { @apply block min-h-11 w-full rounded-md border border-rule bg-white px-3; }
+}
