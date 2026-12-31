@@ -1,7 +1,9 @@
 """Creates the demo business "Glow Salon" with a month of bookings.
 
 Run:  python seed.py      Login: demo@example.com / demo12345
+On a live site set SEED_PASSWORD first, because demo12345 is public.
 """
+import os
 import random
 from datetime import datetime, time, timedelta
 
@@ -18,6 +20,7 @@ PEOPLE = ["Priya R", "Arun K", "Karthik S", "Meena V", "Divya P", "Rahul N", "La
 
 
 def main():
+    password = os.environ.get("SEED_PASSWORD") or "demo12345"
     create_tables()
     rng = random.Random(7)
     with SessionLocal() as db:
@@ -26,7 +29,7 @@ def main():
             return
         salon = Business(name="Glow Salon", slug="glow-salon", phone="9876543210", plan="trial")
         db.add(User(business=salon, email="demo@example.com",
-                    password_hash=hash_password("demo12345")))
+                    password_hash=hash_password(password)))
         db.flush()
         services = [Service(business_id=salon.id, name=n, duration_min=d, price=p)
                     for n, d, p in [("Haircut", 30, 300), ("Beard Trim", 20, 150),
@@ -59,7 +62,8 @@ def main():
                 # Move to the next quarter hour
                 at = end + timedelta(minutes=-end.minute % 15)
         db.commit()
-    print("Created Glow Salon. Login: demo@example.com / demo12345")
+    shown = "your SEED_PASSWORD" if os.environ.get("SEED_PASSWORD") else password
+    print(f"Created Glow Salon. Login: demo@example.com / {shown}")
 
 
 if __name__ == "__main__":
